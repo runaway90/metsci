@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="flex min-h-screen bg-slate-50">
+
+    {# Sidebar #}
+    <aside class="w-60 bg-slate-900 flex flex-col fixed top-0 left-0 bottom-0 z-50">
+        <div class="px-5 py-5 border-b border-white/10">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 001.5 2.122V21m-4.5-3.75h4.5" />
+                    </svg>
+                </div>
+                <span class="text-white font-bold text-base tracking-tight">MetSci</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-2 py-4 space-y-0.5">
+            <p class="px-4 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-widest">Navigation</p>
+            <a href="{{ path('dashboard') }}"
+               class="sidebar-link {{ app.request.attributes.get('_route') == 'dashboard' ? 'active' : '' }}">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="{{ path('project_index') }}"
+               class="sidebar-link {{ app.request.attributes.get('_route') starts with 'project' ? 'active' : '' }}">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+                </svg>
+                Projects
+            </a>
+        </nav>
+
+        <div class="px-4 py-4 border-t border-white/10">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                    {{ app.user.fullName|first|upper }}
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm text-white font-medium truncate">{{ app.user.fullName }}</p>
+                    <p class="text-xs text-slate-500 truncate">{{ app.user.email }}</p>
+                </div>
+            </div>
+            <a href="{{ path('app_logout') }}"
+               class="flex items-center gap-2 text-xs text-slate-500 hover:text-slate-300 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+                Sign out
+            </a>
+        </div>
+    </aside>
+
+    {# Main #}
+    <div class="ml-60 flex-1 flex flex-col min-w-0">
+
+        {# Topbar #}
+        <header class="bg-white border-b border-slate-200 px-8 h-14 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center gap-2 text-sm">
+                {% block breadcrumb %}
+                    <span class="font-semibold text-slate-800">{% block topbar_title %}{% endblock %}</span>
+                {% endblock %}
+            </div>
+            <div class="flex items-center gap-2">
+                {% block topbar_actions %}{% endblock %}
+            </div>
+        </header>
+
+        {# Content #}
+        <main class="flex-1 p-8">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="mb-5 flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium
+                        {{ type == 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200' }}">
+                        {% if type == 'success' %}
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        {% else %}
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                        {% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

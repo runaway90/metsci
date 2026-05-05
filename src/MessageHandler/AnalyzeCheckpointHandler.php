@@ -1,0 +1,80 @@
+<?php
+
+namespace App\MessageHandler;
+
+use App\Entity\AiAnalysis;
+use App\Entity\Checkpoint;
+use App\Message\AnalyzeCheckpointMessage;
+use App\Service\ClaudeAnalysisService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler]
+class AnalyzeCheckpointHandler
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ClaudeAnalysisService $claude,
+    ) {}
+
+    public function __invoke(AnalyzeCheckpointMessage $message): void
+    {
+        $checkpoint = $this->em->find(Checkpoint::class, $message->checkpointId);
+
+        if (!$checkpoint) {
+            return;
+        }
+
+        // Remove previous analyses for this checkpoint
+        foreach ($checkpoint->getAnalyses() as $old) {
+            $this->em->remove($old);
+        }
+        $this->em->flush();
+
+        // Per-value analyses
+        foreach ($checkpoint->getProject()->getValues() as $value) {
+            $analysis = new AiAnalysis();
+            $analysis->setCheckpoint($checkpoint);
+            $analysis->setType(AiAnalysis::TYPE_PER_VALUE);
+            $analysis->setProjectValue($value);
+            $analysis->setStatus(AiAnalysis::STATUS_PROCESSING);
+            $this->em->persist($analysis);
+            $this->em->flush();
+
+            try {
+                $result = $this->claude->analyzePerValue($checkpoint, $value);
+                $analysis->setResult($result);
+                $analysis->setStatus(AiAnalysis::STATUS_DONE);
+                $analysis->setCompletedAt(new \DateTimeImmutable());
+            } catch (\Throwable $e) {
+                $analysis->setStatus(AiAnalysis::STATUS_FAILED);
+                $analysis->setErrorMessage($e->getMessage());
+            }
+
+            $this->em->flush();
+        }
+
+        // Cross-cutting analysis
+        $crossAnalysis = new AiAnalysis();
+        $crossAnalysis->setCheckpoint($checkpoint);
+        $crossAnalysis->setType(AiAnalysis::TYPE_CROSS_CUTTING);
+        $crossAnalysis->setStatus(AiAnalysis::STATUS_PROCESSING);
+        $this->em->persist($crossAnalysis);
+        $this->em->flush();
+
+        try {
+            $result = $this->claude->analyzeCrossCutting($checkpoint);
+            $crossAnalysis->setResult($result);
+            $crossAnalysis->setStatus(AiAnalysis::STATUS_DONE);
+            $crossAnalysis->setCompletedAt(new \DateTimeImmutable());
+        } catch (\Throwable $e) {
+            $crossAnalysis->setStatus(AiAnalysis::STATUS_FAILED);
+            $crossAnalysis->setErrorMessage($e->getMessage());
+        }
+
+        $this->em->flush();
+
+        $checkpoint->setStatus('done');
+        $this->em->flush();
+    }
+}

@@ -1,0 +1,45 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Edit — {{ project.title }}{% endblock %}
+{% block breadcrumb %}
+    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">Projects</a>
+    <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    <a href="{{ path('project_show', {id: project.id}) }}" class="text-slate-400 hover:text-slate-600 transition-colors">{{ project.title }}</a>
+    <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    <span class="font-semibold text-slate-800">Edit</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <form method="post" class="space-y-5">
+        <div class="card p-6 space-y-5">
+            <h2 class="font-semibold text-slate-800">Project details</h2>
+            <div>
+                <label class="form-label">Title <span class="text-red-400">*</span></label>
+                <input type="text" name="title" value="{{ project.title }}" required class="form-input">
+            </div>
+            <div>
+                <label class="form-label">Short description</label>
+                <input type="text" name="description" value="{{ project.description }}" class="form-input">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Start date</label>
+                    <input type="date" name="start_date" value="{{ project.startDate ? project.startDate|date('Y-m-d') : '' }}" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label">End date</label>
+                    <input type="date" name="end_date" value="{{ project.endDate ? project.endDate|date('Y-m-d') : '' }}" class="form-input">
+                </div>
+            </div>
+        </div>
+        <div class="card p-6">
+            <h2 class="font-semibold text-slate-800 mb-4">Project charter</h2>
+            <textarea name="charter" rows="10" class="form-textarea">{{ project.charter }}</textarea>
+        </div>
+        <div class="flex items-center gap-3">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{{ path('project_show', {id: project.id}) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

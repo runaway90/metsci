@@ -1,0 +1,135 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}{{ checkpoint.title }} — MetSci{% endblock %}
+{% block breadcrumb %}
+    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">Projects</a>
+    <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    <a href="{{ path('project_show', {id: checkpoint.project.id}) }}" class="text-slate-400 hover:text-slate-600 transition-colors">{{ checkpoint.project.title }}</a>
+    <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    <span class="font-semibold text-slate-800">{{ checkpoint.title }}</span>
+{% endblock %}
+{% block topbar_actions %}
+    <a href="{{ path('project_show', {id: checkpoint.project.id}) }}" class="btn btn-secondary btn-sm">← Back</a>
+    <form method="post" action="{{ path('checkpoint_delete', {id: checkpoint.id}) }}"
+          onsubmit="return confirm('Delete checkpoint "{{ checkpoint.title|e('js') }}"? This cannot be undone.')">
+        <button type="submit" class="btn btn-secondary btn-sm text-red-500 hover:bg-red-50 hover:border-red-200">Delete</button>
+    </form>
+    <form method="post" action="{{ path('checkpoint_analyze', {id: checkpoint.id}) }}">
+        <button type="submit" class="btn btn-primary btn-sm">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+            </svg>
+            Run AI analysis
+        </button>
+    </form>
+{% endblock %}
+
+{% block content %}
+{# Info row #}
+<div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Date</p>
+        <p class="text-sm font-semibold text-slate-800">{{ checkpoint.date|date('d M Y') }}</p>
+    </div>
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Status</p>
+        <span class="badge badge-{{ checkpoint.status }}">{{ checkpoint.status }}</span>
+    </div>
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Analyses</p>
+        <p class="text-sm font-semibold text-slate-800">
+            {{ checkpoint.analyses|filter(a => a.status == 'done')|length }} / {{ checkpoint.analyses|length }} done
+        </p>
+    </div>
+</div>
+
+{% if checkpoint.notes %}
+<div class="card p-6 mb-6">
+    <h3 class="section-title">Notes</h3>
+    <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{{ checkpoint.notes }}</p>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-3 gap-6">
+    <div class="col-span-2">
+        {# Metric values — Vue #}
+        <div class="card overflow-hidden mb-6">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Metric Values</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Enter current values for each metric, then save before running AI analysis.</p>
+            </div>
+            <div data-vue-component="CheckpointMetrics"
+                 data-props="{{ {
+                     checkpointId: checkpoint.id,
+                     projectValues: checkpoint.project.values|map(v => {
+                         id: v.id,
+                         name: v.name,
+                         metrics: v.metrics|filter(m => m.isActive)|map(m => {
+                             id: m.id,
+                             name: m.name,
+                             unit: m.unit
+                         })
+                     }),
+                     entries: checkpoint.metricEntries|map(e => {
+                         metricId: e.metric.id,
+                         value: e.value,
+                         comment: e.comment
+                     })
+                 }|json_encode }}">
+            </div>
+        </div>
+    </div>
+
+    {# AI Analysis #}
+    <div>
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">AI Analysis</h3>
+            </div>
+            {% if checkpoint.analyses is empty %}
+                <div class="px-5 py-8 text-center">
+                    <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                        </svg>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Enter metric values and click "Run AI analysis" to get insights.</p>
+                </div>
+            {% else %}
+                <div class="divide-y divide-slate-100">
+                    {% for analysis in checkpoint.analyses %}
+                    <div class="px-5 py-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full shrink-0
+                                {{ analysis.status == 'done' ? 'bg-emerald-400' :
+                                   analysis.status == 'processing' ? 'bg-blue-400 animate-pulse' :
+                                   analysis.status == 'failed' ? 'bg-red-400' : 'bg-amber-400' }}">
+                            </span>
+                            <span class="text-xs font-semibold text-slate-700">
+                                {% if analysis.type == 'per_value' and analysis.projectValue %}
+                                    {{ analysis.projectValue.name }}
+                                {% else %}
+                                    Cross-cutting
+                                {% endif %}
+                            </span>
+                            <span class="badge badge-{{ analysis.status }} ml-auto">{{ analysis.status }}</span>
+                        </div>
+                        {% if analysis.result %}
+                            {% for key, text in analysis.result %}
+                            <div class="mb-3">
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">{{ key|replace({'_': ' '}) }}</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">{{ text }}</p>
+                            </div>
+                            {% endfor %}
+                        {% elseif analysis.status in ['pending', 'processing'] %}
+                            <p class="text-xs text-slate-400">Analysis in progress...</p>
+                        {% elseif analysis.errorMessage %}
+                            <p class="text-xs text-red-500">{{ analysis.errorMessage }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

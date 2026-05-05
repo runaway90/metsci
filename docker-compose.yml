@@ -1,0 +1,71 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: metsci
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5440:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    depends_on:
+      - db
+      - redis
+      - rabbitmq
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-changeme_in_production}
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/metsci?serverVersion=16&charset=utf8
+      REDIS_URL: redis://redis:6379
+      MESSENGER_TRANSPORT_DSN: amqp://guest:guest@rabbitmq:5672/%2f/messages
+    ports:
+      - "8001:8000"
+    volumes:
+      - .:/app
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    command: php bin/console messenger:consume async --time-limit=3600
+    depends_on:
+      - db
+      - redis
+      - rabbitmq
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-changeme_in_production}
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/metsci?serverVersion=16&charset=utf8
+      REDIS_URL: redis://redis:6379
+      MESSENGER_TRANSPORT_DSN: amqp://guest:guest@rabbitmq:5672/%2f/messages
+    volumes:
+      - .:/app
+    restart: unless-stopped
+
+volumes:
+  db-data:

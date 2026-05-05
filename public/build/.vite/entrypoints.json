@@ -1,0 +1,31 @@
+{
+  "base": "/build/",
+  "entryPoints": {
+    "app": {
+      "css": [
+        "/build/assets/app-JiOVZmsY.css"
+      ],
+      "dynamic": [
+        "/build/assets/CheckpointMetrics-BGIUs-8-.js",
+        "/build/assets/MetricCharts-j-TzuafI.js",
+        "/build/assets/ProjectValues-BvfxVjiN.js"
+      ],
+      "js": [
+        "/build/assets/app-Cl_zoVAh.js"
+      ],
+      "legacy": false,
+      "preload": [
+        "/build/assets/runtime-core.esm-bundler-CbnPVMjN.js"
+      ]
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "8.2.4",
+    8,
+    2,
+    4
+  ],
+  "viteServer": null
+}

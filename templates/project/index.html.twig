@@ -1,0 +1,85 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Projects — MetSci{% endblock %}
+{% block topbar_title %}Projects{% endblock %}
+{% block topbar_actions %}
+    <a href="{{ path('project_new') }}" class="btn btn-primary">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        New project
+    </a>
+{% endblock %}
+
+{% block content %}
+{% if projects is empty %}
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+        <div class="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-5">
+            <svg class="w-8 h-8 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+            </svg>
+        </div>
+        <h3 class="text-base font-semibold text-slate-800 mb-1">No projects yet</h3>
+        <p class="text-sm text-slate-500 mb-6">Create your first scientific project to get started.</p>
+        <a href="{{ path('project_new') }}" class="btn btn-primary">Create project</a>
+    </div>
+{% else %}
+    <div class="card overflow-hidden">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Period</th>
+                    <th>Values</th>
+                    <th>Checkpoints</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td>
+                        <div>
+                            <a href="{{ path('project_show', {id: project.id}) }}"
+                               class="font-medium text-slate-900 hover:text-indigo-600 transition-colors">
+                                {{ project.title }}
+                            </a>
+                            {% if project.description %}
+                                <p class="text-xs text-slate-400 mt-0.5 truncate max-w-xs">{{ project.description }}</p>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td><span class="badge badge-{{ project.status }}">{{ project.status }}</span></td>
+                    <td class="text-slate-500">
+                        {% if project.startDate %}
+                            {{ project.startDate|date('d M Y') }}
+                            {% if project.endDate %}<span class="text-slate-300 mx-1">→</span>{{ project.endDate|date('d M Y') }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-slate-500">{{ project.values|length }}</td>
+                    <td class="text-slate-500">{{ project.checkpoints|length }}</td>
+                    <td class="text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{{ path('project_show', {id: project.id}) }}" class="btn btn-ghost btn-sm">
+                                Open
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                                </svg>
+                            </a>
+                            <form method="post" action="{{ path('project_delete', {id: project.id}) }}"
+                                  onsubmit="return confirm('Delete project "{{ project.title|e('js') }}"? This cannot be undone.')">
+                                <button type="submit" class="btn btn-ghost btn-sm text-slate-400 hover:text-red-500">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

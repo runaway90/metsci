@@ -1,0 +1,152 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}{{ project.title }} — MetSci{% endblock %}
+{% block breadcrumb %}
+    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">Projects</a>
+    <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    <span class="font-semibold text-slate-800">{{ project.title }}</span>
+{% endblock %}
+{% block topbar_actions %}
+    <form method="post" action="{{ path('project_delete', {id: project.id}) }}"
+          onsubmit="return confirm('Delete project "{{ project.title|e('js') }}"? All checkpoints and data will be lost.')">
+        <button type="submit" class="btn btn-secondary btn-sm text-red-500 hover:bg-red-50 hover:border-red-200">Delete</button>
+    </form>
+    <a href="{{ path('project_edit', {id: project.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
+    <a href="{{ path('checkpoint_new', {projectId: project.id}) }}" class="btn btn-primary btn-sm">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        Checkpoint
+    </a>
+{% endblock %}
+
+{% block content %}
+{# Stats row #}
+<div class="grid grid-cols-4 gap-4 mb-6">
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Status</p>
+        <span class="badge badge-{{ project.status }} text-sm">{{ project.status }}</span>
+    </div>
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Start</p>
+        <p class="text-sm font-semibold text-slate-800">{{ project.startDate ? project.startDate|date('d M Y') : '—' }}</p>
+    </div>
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">End</p>
+        <p class="text-sm font-semibold text-slate-800">{{ project.endDate ? project.endDate|date('d M Y') : '—' }}</p>
+    </div>
+    <div class="card p-4">
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Checkpoints</p>
+        <p class="text-sm font-semibold text-slate-800">{{ project.checkpoints|length }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-3 gap-6">
+    <div class="col-span-2 space-y-5">
+        {# Charter #}
+        {% if project.charter %}
+        <div class="card p-6">
+            <h3 class="section-title">Project charter</h3>
+            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{{ project.charter }}</p>
+        </div>
+        {% endif %}
+
+        {# Metric trends chart #}
+        {% if project.checkpoints|length > 0 %}
+        <div class="card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Metric Trends</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Values across all checkpoints</p>
+            </div>
+            <div data-vue-component="MetricCharts"
+                 data-props="{{ {chartsUrl: path('project_charts_data', {id: project.id})}|json_encode }}">
+            </div>
+        </div>
+        {% endif %}
+
+        {# Checkpoints #}
+        <div class="card overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Checkpoints</h3>
+                <a href="{{ path('checkpoint_new', {projectId: project.id}) }}" class="btn btn-ghost btn-sm text-indigo-600">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    Add
+                </a>
+            </div>
+            {% if project.checkpoints is empty %}
+                <div class="px-6 py-10 text-center text-sm text-slate-400">
+                    No checkpoints yet. Create one to start tracking metrics.
+                </div>
+            {% else %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>AI analysis</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cp in project.checkpoints %}
+                        <tr>
+                            <td class="text-slate-500 text-xs">{{ cp.date|date('d M Y') }}</td>
+                            <td class="font-medium">{{ cp.title }}</td>
+                            <td>
+                                {% set done = cp.analyses|filter(a => a.status == 'done')|length %}
+                                {% set total = cp.analyses|length %}
+                                {% if total > 0 %}
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex-1 bg-slate-100 rounded-full h-1.5 max-w-16">
+                                            <div class="bg-indigo-500 h-1.5 rounded-full" style="width:{{ (done/total*100)|round }}%"></div>
+                                        </div>
+                                        <span class="text-xs text-slate-500">{{ done }}/{{ total }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-xs text-slate-300">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ path('checkpoint_show', {id: cp.id}) }}" class="btn btn-ghost btn-sm">Open →</a>
+                                    <form method="post" action="{{ path('checkpoint_delete', {id: cp.id}) }}"
+                                          onsubmit="return confirm('Delete checkpoint \"{{ cp.title|e('js') }}\"?')">
+                                        <button type="submit" class="btn btn-ghost btn-sm text-slate-400 hover:text-red-500">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Sidebar — Values & Metrics #}
+    <div class="space-y-5">
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Values & Metrics</h3>
+            </div>
+            <div data-vue-component="ProjectValues"
+                 data-props="{{ {
+                     projectId: project.id,
+                     values: project.values|map(v => {
+                         id: v.id,
+                         name: v.name,
+                         description: v.description,
+                         metrics: v.metrics|map(m => {
+                             id: m.id,
+                             name: m.name,
+                             unit: m.unit,
+                             isActive: m.isActive
+                         })
+                     })
+                 }|json_encode }}">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

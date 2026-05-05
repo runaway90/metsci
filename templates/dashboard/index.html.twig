@@ -1,0 +1,125 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Dashboard — MetSci{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+    <a href="{{ path('project_new') }}" class="btn btn-primary btn-sm">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        New project
+    </a>
+{% endblock %}
+
+{% block content %}
+
+{# Stats row #}
+<div class="grid grid-cols-3 gap-5 mb-8">
+    <div class="card p-5 flex items-center gap-4">
+        <div class="w-11 h-11 bg-indigo-50 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-slate-900">{{ projects|length }}</p>
+            <p class="text-xs text-slate-400 mt-0.5">Active projects</p>
+        </div>
+    </div>
+    <div class="card p-5 flex items-center gap-4">
+        <div class="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-slate-900">{{ totalCheckpoints }}</p>
+            <p class="text-xs text-slate-400 mt-0.5">Total checkpoints</p>
+        </div>
+    </div>
+    <div class="card p-5 flex items-center gap-4">
+        <div class="w-11 h-11 bg-violet-50 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-slate-900">{{ totalMetrics }}</p>
+            <p class="text-xs text-slate-400 mt-0.5">Metrics tracked</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-3 gap-6">
+    {# Projects list #}
+    <div class="col-span-2 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-700">Your projects</h2>
+
+        {% if projects is empty %}
+            <div class="card p-10 text-center">
+                <p class="text-sm text-slate-400 mb-4">No projects yet.</p>
+                <a href="{{ path('project_new') }}" class="btn btn-primary btn-sm">Create first project</a>
+            </div>
+        {% else %}
+            {% for project in projects %}
+            <a href="{{ path('project_show', {id: project.id}) }}"
+               class="card p-5 flex items-start gap-4 hover:shadow-md transition-shadow block group">
+                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    {{ project.title|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <h3 class="font-semibold text-slate-800 text-sm group-hover:text-indigo-600 transition-colors truncate">
+                            {{ project.title }}
+                        </h3>
+                        <span class="badge badge-{{ project.status }} shrink-0">{{ project.status }}</span>
+                    </div>
+                    {% if project.description %}
+                        <p class="text-xs text-slate-400 mb-3 truncate">{{ project.description }}</p>
+                    {% endif %}
+                    <div class="flex items-center gap-4 text-xs text-slate-400">
+                        <span>{{ project.values|length }} values</span>
+                        <span>·</span>
+                        <span>{{ project.checkpoints|length }} checkpoints</span>
+                        {% if project.endDate %}
+                            <span>·</span>
+                            <span>Due {{ project.endDate|date('d M Y') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if project.checkpoints|length > 0 %}
+                <div class="text-right shrink-0">
+                    {% set lastCp = project.checkpoints|last %}
+                    <p class="text-xs text-slate-400">Last checkpoint</p>
+                    <p class="text-xs font-medium text-slate-600 mt-0.5">{{ lastCp.date|date('d M Y') }}</p>
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {# Recent checkpoints #}
+    <div>
+        <h2 class="text-sm font-semibold text-slate-700 mb-4">Recent checkpoints</h2>
+        <div class="card overflow-hidden">
+            {% if recentCheckpoints is empty %}
+                <div class="p-6 text-center text-xs text-slate-400">No checkpoints yet.</div>
+            {% else %}
+                <div class="divide-y divide-slate-50">
+                    {% for item in recentCheckpoints %}
+                    <a href="{{ path('checkpoint_show', {id: item.checkpoint.id}) }}"
+                       class="flex items-start gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors block">
+                        <div class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0
+                            {{ item.checkpoint.status == 'done' ? 'bg-emerald-400' : 'bg-amber-400' }}"></div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-medium text-slate-700 truncate">{{ item.checkpoint.title }}</p>
+                            <p class="text-xs text-slate-400 truncate mt-0.5">{{ item.project.title }}</p>
+                            <p class="text-xs text-slate-300 mt-1">{{ item.checkpoint.date|date('d M Y') }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
