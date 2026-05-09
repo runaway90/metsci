@@ -6,10 +6,14 @@ use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\FacebookConfigRepository;
+use App\Repository\InstagramConfigRepository;
+use App\Repository\LinkedInConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
 use App\Service\ClaudeAnalysisService;
 use App\Service\FacebookService;
+use App\Service\InstagramService;
+use App\Service\LinkedInService;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use App\Service\TelegramNotificationService;
@@ -29,6 +33,10 @@ class AnalyzeCheckpointHandler
         private TelegramConfigRepository $telegramRepo,
         private FacebookService $facebook,
         private FacebookConfigRepository $facebookRepo,
+        private InstagramService $instagram,
+        private InstagramConfigRepository $instagramRepo,
+        private LinkedInService $linkedin,
+        private LinkedInConfigRepository $linkedinRepo,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -148,6 +156,28 @@ class AnalyzeCheckpointHandler
                 $checkpoint->getDate()->format('d M Y'),
                 $highlights,
                 $fbCfg
+            );
+        }
+
+        $igCfg = $this->instagramRepo->findConfig();
+        if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnAnalysis() && $igCfg->getIgUserId()) {
+            $this->instagram->notifyAnalysisDone(
+                $project->getTitle(),
+                $checkpoint->getTitle(),
+                $checkpoint->getDate()->format('d M Y'),
+                $highlights,
+                $igCfg
+            );
+        }
+
+        $liCfg = $this->linkedinRepo->findConfig();
+        if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnAnalysis() && $liCfg->getOrganizationId()) {
+            $this->linkedin->notifyAnalysisDone(
+                $project->getTitle(),
+                $checkpoint->getTitle(),
+                $checkpoint->getDate()->format('d M Y'),
+                $highlights,
+                $liCfg
             );
         }
     }

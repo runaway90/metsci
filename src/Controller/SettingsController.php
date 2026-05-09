@@ -3,14 +3,20 @@
 namespace App\Controller;
 
 use App\Entity\FacebookConfig;
+use App\Entity\InstagramConfig;
+use App\Entity\LinkedInConfig;
 use App\Entity\SmtpConfig;
 use App\Entity\SmsConfig;
 use App\Entity\TelegramConfig;
 use App\Repository\FacebookConfigRepository;
+use App\Repository\InstagramConfigRepository;
+use App\Repository\LinkedInConfigRepository;
 use App\Repository\SmtpConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
 use App\Service\FacebookService;
+use App\Service\InstagramService;
+use App\Service\LinkedInService;
 use App\Service\SmsNotificationService;
 use App\Service\TelegramNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -213,10 +219,12 @@ class SettingsController extends AbstractController
     }
 
     #[Route('/social', name: 'social')]
-    public function social(FacebookConfigRepository $facebookRepo): Response
+    public function social(FacebookConfigRepository $facebookRepo, InstagramConfigRepository $instagramRepo, LinkedInConfigRepository $linkedinRepo): Response
     {
         return $this->render('settings/social.html.twig', [
-            'facebook' => $facebookRepo->findConfig() ?? new FacebookConfig(),
+            'facebook'  => $facebookRepo->findConfig()  ?? new FacebookConfig(),
+            'instagram' => $instagramRepo->findConfig() ?? new InstagramConfig(),
+            'linkedin'  => $linkedinRepo->findConfig()  ?? new LinkedInConfig(),
         ]);
     }
 
@@ -265,6 +273,108 @@ class SettingsController extends AbstractController
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test post published to page {$pageId}."]
             : ['ok' => false, 'message' => 'Facebook API returned an error. Check your Page ID and Access Token.']
+        );
+    }
+
+    #[Route('/instagram/save', name: 'instagram_save', methods: ['POST'])]
+    public function instagramSave(Request $request, InstagramConfigRepository $repo, EntityManagerInterface $em): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new InstagramConfig();
+
+        $cfg->setEnabled((bool) ($d['enabled'] ?? false));
+        $cfg->setIgUserId($d['igUserId'] ?: null);
+        $cfg->setDefaultImageUrl($d['defaultImageUrl'] ?: null);
+        $cfg->setPostOnCheckpoint((bool) ($d['postOnCheckpoint'] ?? true));
+        $cfg->setPostOnAnalysis((bool) ($d['postOnAnalysis'] ?? true));
+        if (!empty($d['pageAccessToken'])) {
+            $cfg->setPageAccessToken($d['pageAccessToken']);
+        }
+
+        if ($cfg->getId() === null) {
+            $em->persist($cfg);
+        }
+        $em->flush();
+
+        return $this->json(['ok' => true]);
+    }
+
+    #[Route('/instagram/test', name: 'instagram_test', methods: ['POST'])]
+    public function instagramTest(Request $request, InstagramConfigRepository $repo, InstagramService $instagram): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new InstagramConfig();
+
+        $igUserId     = $d['igUserId']        ?? $cfg->getIgUserId()        ?? '';
+        $token        = $d['pageAccessToken'] ?? $cfg->getPageAccessToken() ?? '';
+        $defaultImage = $d['defaultImageUrl'] ?? $cfg->getDefaultImageUrl() ?? '';
+
+        if (!$igUserId || !$token) {
+            return $this->json(['ok' => false, 'message' => 'Instagram Account ID and Page Access Token are required.']);
+        }
+        if (!$defaultImage) {
+            return $this->json(['ok' => false, 'message' => 'Default image URL is required — Instagram feed posts must have an image.']);
+        }
+
+        $testCfg = new InstagramConfig();
+        $testCfg->setEnabled(true);
+        $testCfg->setIgUserId($igUserId);
+        $testCfg->setPageAccessToken($token);
+        $testCfg->setDefaultImageUrl($defaultImage);
+
+        $ok = $instagram->post('MetSci: test post — Instagram integration is working. 🚀 #MetSci', $testCfg);
+
+        return $this->json($ok
+            ? ['ok' => true,  'message' => "Test post published to Instagram account {$igUserId}."]
+            : ['ok' => false, 'message' => 'Instagram API returned an error. Check your Account ID, token, and image URL.']
+        );
+    }
+
+    #[Route('/linkedin/save', name: 'linkedin_save', methods: ['POST'])]
+    public function linkedinSave(Request $request, LinkedInConfigRepository $repo, EntityManagerInterface $em): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new LinkedInConfig();
+
+        $cfg->setEnabled((bool) ($d['enabled'] ?? false));
+        $cfg->setOrganizationId($d['organizationId'] ?: null);
+        $cfg->setPostOnCheckpoint((bool) ($d['postOnCheckpoint'] ?? true));
+        $cfg->setPostOnAnalysis((bool) ($d['postOnAnalysis'] ?? true));
+        if (!empty($d['accessToken'])) {
+            $cfg->setAccessToken($d['accessToken']);
+        }
+
+        if ($cfg->getId() === null) {
+            $em->persist($cfg);
+        }
+        $em->flush();
+
+        return $this->json(['ok' => true]);
+    }
+
+    #[Route('/linkedin/test', name: 'linkedin_test', methods: ['POST'])]
+    public function linkedinTest(Request $request, LinkedInConfigRepository $repo, LinkedInService $linkedin): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new LinkedInConfig();
+
+        $orgId = $d['organizationId'] ?? $cfg->getOrganizationId() ?? '';
+        $token = $d['accessToken']    ?? $cfg->getAccessToken()    ?? '';
+
+        if (!$orgId || !$token) {
+            return $this->json(['ok' => false, 'message' => 'Organization ID and Access Token are required.']);
+        }
+
+        $testCfg = new LinkedInConfig();
+        $testCfg->setEnabled(true);
+        $testCfg->setOrganizationId($orgId);
+        $testCfg->setAccessToken($token);
+
+        $ok = $linkedin->post('MetSci: test post — LinkedIn integration is working. 🚀 #MetSci', $testCfg);
+
+        return $this->json($ok
+            ? ['ok' => true,  'message' => "Test post published to organization {$orgId}."]
+            : ['ok' => false, 'message' => 'LinkedIn API returned an error. Check your Organization ID and Access Token.']
         );
     }
 }

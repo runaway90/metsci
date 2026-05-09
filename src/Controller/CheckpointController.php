@@ -6,9 +6,13 @@ use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\FacebookConfigRepository;
+use App\Repository\InstagramConfigRepository;
+use App\Repository\LinkedInConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
 use App\Service\FacebookService;
+use App\Service\InstagramService;
+use App\Service\LinkedInService;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use App\Service\TelegramNotificationService;
@@ -24,7 +28,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CheckpointController extends AbstractController
 {
     #[Route('/new/{projectId}', name: 'new')]
-    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo, TelegramNotificationService $telegram, TelegramConfigRepository $telegramRepo, FacebookService $facebook, FacebookConfigRepository $facebookRepo): Response
+    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo, TelegramNotificationService $telegram, TelegramConfigRepository $telegramRepo, FacebookService $facebook, FacebookConfigRepository $facebookRepo, InstagramService $instagram, InstagramConfigRepository $instagramRepo, LinkedInService $linkedin, LinkedInConfigRepository $linkedinRepo): Response
     {
         $project = $em->find(Project::class, $projectId);
         $this->denyAccessUnlessGranted('edit', $project);
@@ -83,6 +87,26 @@ class CheckpointController extends AbstractController
                     $checkpoint->getTitle(),
                     $checkpoint->getDate()->format('d M Y'),
                     $fbCfg
+                );
+            }
+
+            $igCfg = $instagramRepo->findConfig();
+            if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnCheckpoint() && $igCfg->getIgUserId()) {
+                $instagram->notifyCheckpointCreated(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $igCfg
+                );
+            }
+
+            $liCfg = $linkedinRepo->findConfig();
+            if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnCheckpoint() && $liCfg->getOrganizationId()) {
+                $linkedin->notifyCheckpointCreated(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $liCfg
                 );
             }
 
