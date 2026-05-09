@@ -5,9 +5,11 @@ namespace App\MessageHandler;
 use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\FacebookConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
 use App\Service\ClaudeAnalysisService;
+use App\Service\FacebookService;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use App\Service\TelegramNotificationService;
@@ -25,6 +27,8 @@ class AnalyzeCheckpointHandler
         private SmsConfigRepository $smsRepo,
         private TelegramNotificationService $telegram,
         private TelegramConfigRepository $telegramRepo,
+        private FacebookService $facebook,
+        private FacebookConfigRepository $facebookRepo,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -134,6 +138,17 @@ class AnalyzeCheckpointHandler
                     $telegramCfg
                 );
             }
+        }
+
+        $fbCfg = $this->facebookRepo->findConfig();
+        if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnAnalysis() && $fbCfg->getPageId()) {
+            $this->facebook->notifyAnalysisDone(
+                $project->getTitle(),
+                $checkpoint->getTitle(),
+                $checkpoint->getDate()->format('d M Y'),
+                $highlights,
+                $fbCfg
+            );
         }
     }
 }

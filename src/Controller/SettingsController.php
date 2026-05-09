@@ -2,12 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\FacebookConfig;
 use App\Entity\SmtpConfig;
 use App\Entity\SmsConfig;
 use App\Entity\TelegramConfig;
+use App\Repository\FacebookConfigRepository;
 use App\Repository\SmtpConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
+use App\Service\FacebookService;
 use App\Service\SmsNotificationService;
 use App\Service\TelegramNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -206,6 +209,62 @@ class SettingsController extends AbstractController
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test message sent to chat {$chatId}."]
             : ['ok' => false, 'message' => 'Telegram returned an error. Check your bot token and chat ID.']
+        );
+    }
+
+    #[Route('/social', name: 'social')]
+    public function social(FacebookConfigRepository $facebookRepo): Response
+    {
+        return $this->render('settings/social.html.twig', [
+            'facebook' => $facebookRepo->findConfig() ?? new FacebookConfig(),
+        ]);
+    }
+
+    #[Route('/facebook/save', name: 'facebook_save', methods: ['POST'])]
+    public function facebookSave(Request $request, FacebookConfigRepository $repo, EntityManagerInterface $em): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new FacebookConfig();
+
+        $cfg->setEnabled((bool) ($d['enabled'] ?? false));
+        $cfg->setPageId($d['pageId'] ?: null);
+        $cfg->setPostOnCheckpoint((bool) ($d['postOnCheckpoint'] ?? true));
+        $cfg->setPostOnAnalysis((bool) ($d['postOnAnalysis'] ?? true));
+        if (!empty($d['pageAccessToken'])) {
+            $cfg->setPageAccessToken($d['pageAccessToken']);
+        }
+
+        if ($cfg->getId() === null) {
+            $em->persist($cfg);
+        }
+        $em->flush();
+
+        return $this->json(['ok' => true]);
+    }
+
+    #[Route('/facebook/test', name: 'facebook_test', methods: ['POST'])]
+    public function facebookTest(Request $request, FacebookConfigRepository $repo, FacebookService $facebook): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new FacebookConfig();
+
+        $pageId = $d['pageId'] ?? $cfg->getPageId() ?? '';
+        $token  = $d['pageAccessToken'] ?? $cfg->getPageAccessToken() ?? '';
+
+        if (!$pageId || !$token) {
+            return $this->json(['ok' => false, 'message' => 'Page ID and Page Access Token are required.']);
+        }
+
+        $testCfg = new FacebookConfig();
+        $testCfg->setEnabled(true);
+        $testCfg->setPageId($pageId);
+        $testCfg->setPageAccessToken($token);
+
+        $ok = $facebook->post('MetSci: test post — Facebook integration is working. 🚀', $testCfg);
+
+        return $this->json($ok
+            ? ['ok' => true,  'message' => "Test post published to page {$pageId}."]
+            : ['ok' => false, 'message' => 'Facebook API returned an error. Check your Page ID and Access Token.']
         );
     }
 }

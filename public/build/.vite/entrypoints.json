@@ -6,27 +6,28 @@
         "/build/assets/app-Dng2fTls.css"
       ],
       "dynamic": [
-        "/build/assets/AiIntegrations-BQ_P9UF8.js",
-        "/build/assets/CatalogValues-B8mdvc7z.js",
-        "/build/assets/CheckpointCompare-BzK3Tig8.js",
-        "/build/assets/CheckpointMetrics-mqIPx1m_.js",
-        "/build/assets/DashboardCharts-Bt7KoHYf.js",
-        "/build/assets/EmailSettings-CQ5QDL3u.js",
-        "/build/assets/MetricCharts-D6LPv1dy.js",
-        "/build/assets/ProjectIntegrations-BwvnynZh.js",
-        "/build/assets/ProjectMembers-CTFOJzYJ.js",
-        "/build/assets/ProjectNotifications-gqAOcW34.js",
-        "/build/assets/ProjectPrompts-ByyDhLD9.js",
-        "/build/assets/ProjectSettings-DqFkHuZJ.js",
-        "/build/assets/ProjectValues-DczhNLd3.js",
-        "/build/assets/ReportGenerator-MIpwXf9x.js",
-        "/build/assets/SmsSettings-BQWjQVpC.js",
-        "/build/assets/TelegramSettings-B-NfMuCf.js",
-        "/build/assets/UnitInput-fq1nxci3.js",
-        "/build/assets/UnitsPanel-Baj8ndPk.js"
+        "/build/assets/AiIntegrations-CmAfUZHs.js",
+        "/build/assets/CatalogValues-CWGemg9W.js",
+        "/build/assets/CheckpointCompare-C4wN7Nx9.js",
+        "/build/assets/CheckpointMetrics-yL19vbCB.js",
+        "/build/assets/DashboardCharts-CpNRznFA.js",
+        "/build/assets/EmailSettings-ZjlTfNOs.js",
+        "/build/assets/FacebookSettings-DlXDu0YX.js",
+        "/build/assets/MetricCharts-LpGlrM6i.js",
+        "/build/assets/ProjectIntegrations-BnpFtetm.js",
+        "/build/assets/ProjectMembers-DbWMyL1Q.js",
+        "/build/assets/ProjectNotifications-DJ5JjjLN.js",
+        "/build/assets/ProjectPrompts-BnCbi9P-.js",
+        "/build/assets/ProjectSettings-D_GkKDpn.js",
+        "/build/assets/ProjectValues-C1T8JlHa.js",
+        "/build/assets/ReportGenerator-tBVInKd7.js",
+        "/build/assets/SmsSettings-V3a-EYOQ.js",
+        "/build/assets/TelegramSettings-d1kS-vj5.js",
+        "/build/assets/UnitInput-DG6pj0MR.js",
+        "/build/assets/UnitsPanel-D3o78c6i.js"
       ],
       "js": [
-        "/build/assets/app-M_nVznjI.js"
+        "/build/assets/app-C76Cvfsr.js"
       ],
       "legacy": false,
       "preload": [

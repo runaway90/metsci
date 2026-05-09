@@ -5,8 +5,10 @@ namespace App\Controller;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\FacebookConfigRepository;
 use App\Repository\SmsConfigRepository;
 use App\Repository\TelegramConfigRepository;
+use App\Service\FacebookService;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use App\Service\TelegramNotificationService;
@@ -22,7 +24,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CheckpointController extends AbstractController
 {
     #[Route('/new/{projectId}', name: 'new')]
-    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo, TelegramNotificationService $telegram, TelegramConfigRepository $telegramRepo): Response
+    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo, TelegramNotificationService $telegram, TelegramConfigRepository $telegramRepo, FacebookService $facebook, FacebookConfigRepository $facebookRepo): Response
     {
         $project = $em->find(Project::class, $projectId);
         $this->denyAccessUnlessGranted('edit', $project);
@@ -72,6 +74,16 @@ class CheckpointController extends AbstractController
                         $telegramCfg
                     );
                 }
+            }
+
+            $fbCfg = $facebookRepo->findConfig();
+            if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnCheckpoint() && $fbCfg->getPageId()) {
+                $facebook->notifyCheckpointCreated(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $fbCfg
+                );
             }
 
             $this->addFlash('success', 'Checkpoint created.');
