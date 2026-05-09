@@ -142,6 +142,13 @@ class ProjectController extends AbstractController
             }
         }
 
+        if (array_key_exists('smsEnabled', $d)) {
+            $project->setSmsEnabled((bool) $d['smsEnabled']);
+            $project->setSmsPhones($d['smsPhones'] ?? []);
+            $project->setSmsOnCheckpoint((bool) ($d['smsOnCheckpoint'] ?? true));
+            $project->setSmsOnAnalysis((bool) ($d['smsOnAnalysis'] ?? true));
+        }
+
         if (array_key_exists('teamsEnabled', $d)) {
             $project->setTeamsEnabled((bool) $d['teamsEnabled']);
             $project->setTeamsWebhookUrl($d['teamsWebhookUrl'] ?: null);

@@ -239,6 +239,10 @@
                      notifyCustomFooter:         project.notifyCustomFooter ?? '',
                      notifyIncludeProjectInfo:   project.notifyIncludeProjectInfo,
                      notifyIncludeManagerInfo:   project.notifyIncludeManagerInfo,
+                     smsEnabled:                 project.smsEnabled,
+                     smsPhones:                  project.smsPhones ?? [],
+                     smsOnCheckpoint:            project.smsOnCheckpoint,
+                     smsOnAnalysis:              project.smsOnAnalysis,
                      saveUrl:                    path('project_settings_save', {id: project.id})
                  }|json_encode }}">
             </div>

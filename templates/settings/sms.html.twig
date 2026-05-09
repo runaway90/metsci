@@ -1,0 +1,27 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}SMS — MetSci{% endblock %}
+{% block breadcrumb %}
+    <span class="font-semibold text-slate-800">SMS</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <div class="mb-6">
+        <h2 class="text-base font-semibold text-slate-800">SMS Notifications</h2>
+        <p class="text-sm text-slate-500 mt-1">
+            Configure Twilio credentials used to send SMS alerts from MetSci.
+        </p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div data-vue-component="SmsSettings" data-props="{{ {
+            enabled:        cfg.isEnabled(),
+            twilioSid:      cfg.getTwilioSid() ?? '',
+            fromNumber:     cfg.getFromNumber() ?? '',
+            hasExistingToken: cfg.getTwilioToken() is not null,
+            saveUrl:        path('settings_sms_save'),
+            testUrl:        path('settings_sms_test')
+        }|json_encode }}"></div>
+    </div>
+</div>
+{% endblock %}

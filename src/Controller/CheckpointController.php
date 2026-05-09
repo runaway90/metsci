@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\SmsConfigRepository;
+use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CheckpointController extends AbstractController
 {
     #[Route('/new/{projectId}', name: 'new')]
-    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams): Response
+    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo): Response
     {
         $project = $em->find(Project::class, $projectId);
         $this->denyAccessUnlessGranted('edit', $project);
@@ -32,6 +34,19 @@ class CheckpointController extends AbstractController
 
             $em->persist($checkpoint);
             $em->flush();
+
+            if ($project->isSmsEnabled() && $project->isSmsOnCheckpoint() && $project->getSmsPhones()) {
+                $smsCfg = $smsRepo->findConfig();
+                if ($smsCfg && $smsCfg->isEnabled() && $smsCfg->getTwilioSid()) {
+                    $sms->notifyCheckpointCreated(
+                        $project->getTitle(),
+                        $checkpoint->getTitle(),
+                        $checkpoint->getDate()->format('d M Y'),
+                        $project->getSmsPhones(),
+                        $smsCfg
+                    );
+                }
+            }
 
             if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnCheckpoint() && $project->getTeamsWebhookUrl()) {
                 $url = $this->generateUrl('checkpoint_show', ['id' => $checkpoint->getId()], UrlGeneratorInterface::ABSOLUTE_URL);

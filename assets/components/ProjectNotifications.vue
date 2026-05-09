@@ -188,6 +188,64 @@
       </div>
     </div>
 
+    <!-- SMS section -->
+    <div class="p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800">SMS Notifications</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Send SMS alerts when key project events occur.</p>
+        </div>
+        <button @click="smsEnabled = !smsEnabled"
+                class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200"
+                :class="smsEnabled ? 'bg-indigo-500' : 'bg-slate-200'">
+          <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200"
+                :class="smsEnabled ? 'translate-x-4' : 'translate-x-0'"/>
+        </button>
+      </div>
+
+      <div :class="smsEnabled ? 'opacity-100' : 'opacity-40 pointer-events-none'" class="transition-opacity space-y-4">
+        <!-- Phone numbers -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Phone numbers</label>
+          <div class="flex flex-wrap gap-1.5 p-2 border border-slate-200 rounded-lg bg-white min-h-[38px] focus-within:border-indigo-400 transition-colors">
+            <span v-for="(phone, i) in smsPhones" :key="i"
+                  class="flex items-center gap-1 px-2 py-0.5 text-xs bg-indigo-50 text-indigo-700 rounded border border-indigo-100 font-mono">
+              {{ phone }}
+              <button @click="removePhone(i)" class="text-indigo-300 hover:text-indigo-600 ml-0.5 leading-none">×</button>
+            </span>
+            <input v-model="phoneInput"
+                   @keydown.enter.prevent="addPhone"
+                   @keydown.tab.prevent="addPhone"
+                   @blur="addPhone"
+                   type="tel"
+                   placeholder="+12025551234"
+                   class="flex-1 min-w-28 text-xs outline-none text-slate-700 placeholder-slate-300 bg-transparent font-mono"/>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">E.164 format (+12025551234). Press Enter or Tab to add.</p>
+        </div>
+
+        <!-- Events -->
+        <div class="flex items-center gap-6">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" v-model="smsOnCheckpoint" class="w-4 h-4 rounded border-slate-300 text-indigo-600 accent-indigo-600"/>
+            <span class="text-xs text-slate-600">New checkpoint</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" v-model="smsOnAnalysis" class="w-4 h-4 rounded border-slate-300 text-indigo-600 accent-indigo-600"/>
+            <span class="text-xs text-slate-600">AI analysis done</span>
+          </label>
+        </div>
+
+        <div class="flex items-start gap-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+          </svg>
+          <p class="text-[11px] text-slate-500">Twilio credentials are configured globally under
+            <a href="/settings/sms" class="text-indigo-500 hover:underline">Settings → SMS</a>.</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Save bar -->
     <div class="flex items-center gap-3 px-6 py-4">
       <button @click="save" :disabled="saving"
@@ -222,6 +280,10 @@ const props = defineProps({
   notifyCustomFooter:       { type: String,  default: '' },
   notifyIncludeProjectInfo: { type: Boolean, default: true },
   notifyIncludeManagerInfo: { type: Boolean, default: true },
+  smsEnabled:               { type: Boolean, default: false },
+  smsPhones:                { type: Array,   default: () => [] },
+  smsOnCheckpoint:          { type: Boolean, default: true },
+  smsOnAnalysis:            { type: Boolean, default: true },
   saveUrl:                  String,
 })
 
@@ -236,6 +298,11 @@ const notifyIncludeProjectInfo = ref(props.notifyIncludeProjectInfo)
 const notifyIncludeManagerInfo = ref(props.notifyIncludeManagerInfo)
 const emailInput               = ref('')
 const templateOpen             = ref(false)
+const smsEnabled               = ref(props.smsEnabled)
+const smsPhones                = ref([...props.smsPhones])
+const smsOnCheckpoint          = ref(props.smsOnCheckpoint)
+const smsOnAnalysis            = ref(props.smsOnAnalysis)
+const phoneInput               = ref('')
 
 const saving    = ref(false)
 const saved     = ref(false)
@@ -259,6 +326,15 @@ function addEmail() {
 }
 function removeEmail(i) { notifyEmails.value.splice(i, 1) }
 
+function addPhone() {
+  const v = phoneInput.value.trim()
+  if (v && /^\+\d{7,15}$/.test(v) && !smsPhones.value.includes(v)) {
+    smsPhones.value.push(v)
+  }
+  phoneInput.value = ''
+}
+function removePhone(i) { smsPhones.value.splice(i, 1) }
+
 async function save() {
   saving.value = true; saved.value = false; saveError.value = ''
   try {
@@ -275,6 +351,10 @@ async function save() {
         notifyCustomFooter:       notifyCustomFooter.value,
         notifyIncludeProjectInfo: notifyIncludeProjectInfo.value,
         notifyIncludeManagerInfo: notifyIncludeManagerInfo.value,
+        smsEnabled:               smsEnabled.value,
+        smsPhones:                smsPhones.value,
+        smsOnCheckpoint:          smsOnCheckpoint.value,
+        smsOnAnalysis:            smsOnAnalysis.value,
       }),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)

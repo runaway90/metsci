@@ -5,7 +5,9 @@ namespace App\MessageHandler;
 use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\SmsConfigRepository;
 use App\Service\ClaudeAnalysisService;
+use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -17,6 +19,8 @@ class AnalyzeCheckpointHandler
         private EntityManagerInterface $em,
         private ClaudeAnalysisService $claude,
         private TeamsNotificationService $teams,
+        private SmsNotificationService $sms,
+        private SmsConfigRepository $smsRepo,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -80,6 +84,19 @@ class AnalyzeCheckpointHandler
         $this->em->flush();
 
         $project = $checkpoint->getProject();
+
+        if ($project->isSmsEnabled() && $project->isSmsOnAnalysis() && $project->getSmsPhones()) {
+            $smsCfg = $this->smsRepo->findConfig();
+            if ($smsCfg && $smsCfg->isEnabled() && $smsCfg->getTwilioSid()) {
+                $this->sms->notifyAnalysisDone(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $project->getSmsPhones(),
+                    $smsCfg
+                );
+            }
+        }
+
         if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnAnalysis() && $project->getTeamsWebhookUrl()) {
             // Collect a brief summary from completed analyses
             $highlights = [];

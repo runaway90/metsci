@@ -3,28 +3,29 @@
   "entryPoints": {
     "app": {
       "css": [
-        "/build/assets/app-Y2a56zBY.css"
+        "/build/assets/app-B05z4ChZ.css"
       ],
       "dynamic": [
-        "/build/assets/AiIntegrations-Ueo8KO1Z.js",
-        "/build/assets/CatalogValues-k8vrZtrr.js",
-        "/build/assets/CheckpointCompare-BTTX_jf8.js",
-        "/build/assets/CheckpointMetrics-DtW_jfjj.js",
-        "/build/assets/DashboardCharts-Cd6YWMyv.js",
-        "/build/assets/EmailSettings-C3I9LrQi.js",
-        "/build/assets/MetricCharts-CrFa9Ccp.js",
-        "/build/assets/ProjectIntegrations-CYs_sUWL.js",
-        "/build/assets/ProjectMembers-TZbYog5G.js",
-        "/build/assets/ProjectNotifications-CiZOJdz3.js",
-        "/build/assets/ProjectPrompts-DXDb_U_7.js",
-        "/build/assets/ProjectSettings-DeYNP9wl.js",
-        "/build/assets/ProjectValues-Seb6XQ7E.js",
-        "/build/assets/ReportGenerator-B5rZoQii.js",
-        "/build/assets/UnitInput-DX7L1Atz.js",
-        "/build/assets/UnitsPanel-DPa_yT3w.js"
+        "/build/assets/AiIntegrations-BlAX8iB-.js",
+        "/build/assets/CatalogValues-CEocVy8N.js",
+        "/build/assets/CheckpointCompare-CwzmcguY.js",
+        "/build/assets/CheckpointMetrics-qTYgDu-9.js",
+        "/build/assets/DashboardCharts-D0nrx1NE.js",
+        "/build/assets/EmailSettings-9tOlNy73.js",
+        "/build/assets/MetricCharts-DEQfxgkL.js",
+        "/build/assets/ProjectIntegrations-DMrweVP9.js",
+        "/build/assets/ProjectMembers-CR8HXJEz.js",
+        "/build/assets/ProjectNotifications-BWBIMhWa.js",
+        "/build/assets/ProjectPrompts-BMyJaeix.js",
+        "/build/assets/ProjectSettings-DIsnt4Jk.js",
+        "/build/assets/ProjectValues-5hj7m5AZ.js",
+        "/build/assets/ReportGenerator-FzNUeTax.js",
+        "/build/assets/SmsSettings-BxxiAmJr.js",
+        "/build/assets/UnitInput-BtybLcv3.js",
+        "/build/assets/UnitsPanel-DuNsEVJb.js"
       ],
       "js": [
-        "/build/assets/app-CbGr9Puy.js"
+        "/build/assets/app-CPrgeDHV.js"
       ],
       "legacy": false,
       "preload": [

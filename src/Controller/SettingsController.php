@@ -3,7 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\SmtpConfig;
+use App\Entity\SmsConfig;
 use App\Repository\SmtpConfigRepository;
+use App\Repository\SmsConfigRepository;
+use App\Service\SmsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -89,5 +92,65 @@ class SettingsController extends AbstractController
         }
 
         return $this->json(['ok' => false, 'message' => "Unexpected server response: " . trim($banner)]);
+    }
+
+    #[Route('/sms', name: 'sms')]
+    public function sms(SmsConfigRepository $repo): Response
+    {
+        $cfg = $repo->findConfig() ?? new SmsConfig();
+        return $this->render('settings/sms.html.twig', ['cfg' => $cfg]);
+    }
+
+    #[Route('/sms/save', name: 'sms_save', methods: ['POST'])]
+    public function smsSave(Request $request, SmsConfigRepository $repo, EntityManagerInterface $em): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new SmsConfig();
+
+        $cfg->setEnabled((bool) ($d['enabled'] ?? false));
+        $cfg->setTwilioSid($d['twilioSid'] ?: null);
+        $cfg->setFromNumber($d['fromNumber'] ?: null);
+        if (!empty($d['twilioToken'])) {
+            $cfg->setTwilioToken($d['twilioToken']);
+        }
+
+        if ($cfg->getId() === null) {
+            $em->persist($cfg);
+        }
+        $em->flush();
+
+        return $this->json(['ok' => true]);
+    }
+
+    #[Route('/sms/test', name: 'sms_test', methods: ['POST'])]
+    public function smsTest(Request $request, SmsConfigRepository $repo, SmsNotificationService $sms): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new SmsConfig();
+
+        $sid   = $d['twilioSid']   ?? $cfg->getTwilioSid()   ?? '';
+        $token = $d['twilioToken'] ?? $cfg->getTwilioToken() ?? '';
+        $from  = $d['fromNumber']  ?? $cfg->getFromNumber()  ?? '';
+        $to    = trim($d['testTo'] ?? '');
+
+        if (!$sid || !$token || !$from) {
+            return $this->json(['ok' => false, 'message' => 'Account SID, Auth Token and From number are required.']);
+        }
+        if (!$to) {
+            return $this->json(['ok' => false, 'message' => 'Recipient phone number is required.']);
+        }
+
+        $testCfg = new SmsConfig();
+        $testCfg->setEnabled(true);
+        $testCfg->setTwilioSid($sid);
+        $testCfg->setTwilioToken($token);
+        $testCfg->setFromNumber($from);
+
+        $ok = $sms->send($to, 'MetSci: test message — SMS notifications are working.', $testCfg);
+
+        return $this->json($ok
+            ? ['ok' => true,  'message' => "Test SMS sent to {$to}."]
+            : ['ok' => false, 'message' => 'Twilio returned an error. Check your credentials and phone numbers.']
+        );
     }
 }

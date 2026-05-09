@@ -1,0 +1,50 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    environment:
+      APP_ENV: prod
+    volumes: []   # no source mount in prod — code is baked into image
+    ports:
+      - "80:80"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    command: php bin/console messenger:consume async --time-limit=3600 --memory-limit=256M
+    environment:
+      APP_ENV: prod
+    volumes: []
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:-metsci}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # No ports exposed — only internal network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    # No ports exposed
+
+  rabbitmq:
+    image: rabbitmq:3-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-metsci}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?required}
+    # No management UI, no ports exposed
+
+volumes:
+  db-data:

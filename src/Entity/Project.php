@@ -112,6 +112,19 @@ class Project
     #[ORM\Column(length: 512, nullable: true)]
     private ?string $jiraApiToken = null;
 
+    // SMS notifications
+    #[ORM\Column]
+    private bool $smsEnabled = false;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $smsPhones = null;
+
+    #[ORM\Column]
+    private bool $smsOnCheckpoint = true;
+
+    #[ORM\Column]
+    private bool $smsOnAnalysis = true;
+
     // Microsoft Teams integration
     #[ORM\Column]
     private bool $teamsEnabled = false;
@@ -217,6 +230,18 @@ class Project
 
     public function getJiraApiToken(): ?string { return $this->jiraApiToken; }
     public function setJiraApiToken(?string $v): static { $this->jiraApiToken = $v; return $this; }
+
+    public function isSmsEnabled(): bool { return $this->smsEnabled; }
+    public function setSmsEnabled(bool $v): static { $this->smsEnabled = $v; return $this; }
+
+    public function getSmsPhones(): ?array { return $this->smsPhones; }
+    public function setSmsPhones(?array $v): static { $this->smsPhones = $v; return $this; }
+
+    public function isSmsOnCheckpoint(): bool { return $this->smsOnCheckpoint; }
+    public function setSmsOnCheckpoint(bool $v): static { $this->smsOnCheckpoint = $v; return $this; }
+
+    public function isSmsOnAnalysis(): bool { return $this->smsOnAnalysis; }
+    public function setSmsOnAnalysis(bool $v): static { $this->smsOnAnalysis = $v; return $this; }
 
     public function isTeamsEnabled(): bool { return $this->teamsEnabled; }
     public function setTeamsEnabled(bool $v): static { $this->teamsEnabled = $v; return $this; }

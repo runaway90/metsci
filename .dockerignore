@@ -1,0 +1,28 @@
+.git
+.gitignore
+.dockerignore
+
+# Dev dependencies built inside container
+node_modules
+
+# Runtime — generated at container start
+var/cache
+var/log
+
+# Local env overrides — never bake into image
+.env.local
+.env.*.local
+config/jwt/*.pem
+
+# Built assets — rebuilt in assets stage
+public/build
+
+# Compose files — only Dockerfile and docker/ configs go into image
+compose*.yaml
+compose*.yml
+
+# Dev tooling
+*.md
+tests/
+.github/
+Makefile
