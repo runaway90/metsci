@@ -1,0 +1,83 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Notifications — MetSci{% endblock %}
+{% block breadcrumb %}
+    <span class="font-semibold text-slate-800">Notifications</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <div class="mb-6">
+        <h2 class="text-base font-semibold text-slate-800">Notifications</h2>
+        <p class="text-sm text-slate-500 mt-1">Configure global delivery settings for email and SMS notifications.</p>
+    </div>
+
+    {# Tab bar #}
+    <div class="flex gap-1 p-1 bg-slate-100 rounded-xl mb-6 w-fit">
+        <button id="btn-email" onclick="switchTab('email')"
+                class="tab-btn px-5 py-2 text-sm font-medium rounded-lg transition-all">
+            <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                </svg>
+                Email
+            </span>
+        </button>
+        <button id="btn-sms" onclick="switchTab('sms')"
+                class="tab-btn px-5 py-2 text-sm font-medium rounded-lg transition-all">
+            <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3.75h3M8.25 17.25h.008v.008H8.25v-.008z"/>
+                </svg>
+                SMS
+            </span>
+        </button>
+    </div>
+
+    {# Email tab #}
+    <div id="panel-email" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div data-vue-component="EmailSettings" data-props="{{ {
+            enabled:        smtp.isEnabled(),
+            host:           smtp.getHost() ?? '',
+            port:           smtp.getPort() ?? 587,
+            encryption:     smtp.getEncryption(),
+            username:       smtp.getUsername() ?? '',
+            hasExistingPwd: smtp.getPassword() is not null,
+            fromEmail:      smtp.getFromEmail() ?? '',
+            fromName:       smtp.getFromName() ?? '',
+            saveUrl:        path('settings_email_save'),
+            testUrl:        path('settings_email_test')
+        }|json_encode }}"></div>
+    </div>
+
+    {# SMS tab #}
+    <div id="panel-sms" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div data-vue-component="SmsSettings" data-props="{{ {
+            enabled:          sms.isEnabled(),
+            twilioSid:        sms.getTwilioSid() ?? '',
+            fromNumber:       sms.getFromNumber() ?? '',
+            hasExistingToken: sms.getTwilioToken() is not null,
+            saveUrl:          path('settings_sms_save'),
+            testUrl:          path('settings_sms_test')
+        }|json_encode }}"></div>
+    </div>
+</div>
+
+<style>
+.tab-btn { color: #64748b; }
+.tab-btn.active { background: white; color: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+</style>
+
+<script>
+function switchTab(tab) {
+    ['email', 'sms'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab)
+        document.getElementById('btn-' + t).classList.toggle('active', t === tab)
+    })
+    history.replaceState(null, '', '#' + tab)
+}
+
+// Activate from URL hash or default to email
+const hash = location.hash.replace('#', '')
+switchTab(['email', 'sms'].includes(hash) ? hash : 'email')
+</script>
+{% endblock %}

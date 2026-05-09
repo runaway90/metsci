@@ -19,14 +19,25 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class SettingsController extends AbstractController
 {
-    #[Route('/email', name: 'email')]
-    public function email(SmtpConfigRepository $repo): Response
+    #[Route('/notifications', name: 'notifications')]
+    public function notifications(SmtpConfigRepository $smtpRepo, SmsConfigRepository $smsRepo): Response
     {
-        $cfg = $repo->findConfig() ?? new SmtpConfig();
-
-        return $this->render('settings/email.html.twig', [
-            'cfg' => $cfg,
+        return $this->render('settings/notifications.html.twig', [
+            'smtp' => $smtpRepo->findConfig() ?? new SmtpConfig(),
+            'sms'  => $smsRepo->findConfig()  ?? new SmsConfig(),
         ]);
+    }
+
+    #[Route('/email', name: 'email')]
+    public function email(): Response
+    {
+        return $this->redirectToRoute('settings_notifications');
+    }
+
+    #[Route('/sms', name: 'sms')]
+    public function smsRedirect(): Response
+    {
+        return $this->redirectToRoute('settings_notifications', ['#' => 'sms']);
     }
 
     #[Route('/email/save', name: 'email_save', methods: ['POST'])]
@@ -92,13 +103,6 @@ class SettingsController extends AbstractController
         }
 
         return $this->json(['ok' => false, 'message' => "Unexpected server response: " . trim($banner)]);
-    }
-
-    #[Route('/sms', name: 'sms')]
-    public function sms(SmsConfigRepository $repo): Response
-    {
-        $cfg = $repo->findConfig() ?? new SmsConfig();
-        return $this->render('settings/sms.html.twig', ['cfg' => $cfg]);
     }
 
     #[Route('/sms/save', name: 'sms_save', methods: ['POST'])]
