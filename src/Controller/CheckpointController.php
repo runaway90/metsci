@@ -80,34 +80,40 @@ class CheckpointController extends AbstractController
                 }
             }
 
-            $fbCfg = $facebookRepo->findConfig();
-            if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnCheckpoint() && $fbCfg->getPageId()) {
-                $facebook->notifyCheckpointCreated(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $fbCfg
-                );
+            if ($project->isFacebookEnabled()) {
+                $fbCfg = $facebookRepo->findConfig();
+                if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnCheckpoint() && $fbCfg->getPageId()) {
+                    $facebook->notifyCheckpointCreated(
+                        $project->getTitle(),
+                        $checkpoint->getTitle(),
+                        $checkpoint->getDate()->format('d M Y'),
+                        $fbCfg
+                    );
+                }
             }
 
-            $igCfg = $instagramRepo->findConfig();
-            if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnCheckpoint() && $igCfg->getIgUserId()) {
-                $instagram->notifyCheckpointCreated(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $igCfg
-                );
+            if ($project->isInstagramEnabled()) {
+                $igCfg = $instagramRepo->findConfig();
+                if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnCheckpoint() && $igCfg->getIgUserId()) {
+                    $instagram->notifyCheckpointCreated(
+                        $project->getTitle(),
+                        $checkpoint->getTitle(),
+                        $checkpoint->getDate()->format('d M Y'),
+                        $igCfg
+                    );
+                }
             }
 
-            $liCfg = $linkedinRepo->findConfig();
-            if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnCheckpoint() && $liCfg->getOrganizationId()) {
-                $linkedin->notifyCheckpointCreated(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $liCfg
-                );
+            if ($project->isLinkedinEnabled()) {
+                $liCfg = $linkedinRepo->findConfig();
+                if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnCheckpoint() && $liCfg->getOrganizationId()) {
+                    $linkedin->notifyCheckpointCreated(
+                        $project->getTitle(),
+                        $checkpoint->getTitle(),
+                        $checkpoint->getDate()->format('d M Y'),
+                        $liCfg
+                    );
+                }
             }
 
             $this->addFlash('success', 'Checkpoint created.');

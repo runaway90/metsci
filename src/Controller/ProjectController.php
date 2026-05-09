@@ -163,6 +163,16 @@ class ProjectController extends AbstractController
             $project->setTelegramOnAnalysis((bool) ($d['telegramOnAnalysis'] ?? true));
         }
 
+        if (array_key_exists('facebookEnabled', $d)) {
+            $project->setFacebookEnabled((bool) $d['facebookEnabled']);
+        }
+        if (array_key_exists('instagramEnabled', $d)) {
+            $project->setInstagramEnabled((bool) $d['instagramEnabled']);
+        }
+        if (array_key_exists('linkedinEnabled', $d)) {
+            $project->setLinkedinEnabled((bool) $d['linkedinEnabled']);
+        }
+
         $em->flush();
         return $this->json(['ok' => true]);
     }

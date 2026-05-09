@@ -148,37 +148,43 @@ class AnalyzeCheckpointHandler
             }
         }
 
-        $fbCfg = $this->facebookRepo->findConfig();
-        if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnAnalysis() && $fbCfg->getPageId()) {
-            $this->facebook->notifyAnalysisDone(
-                $project->getTitle(),
-                $checkpoint->getTitle(),
-                $checkpoint->getDate()->format('d M Y'),
-                $highlights,
-                $fbCfg
-            );
+        if ($project->isFacebookEnabled()) {
+            $fbCfg = $this->facebookRepo->findConfig();
+            if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnAnalysis() && $fbCfg->getPageId()) {
+                $this->facebook->notifyAnalysisDone(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $highlights,
+                    $fbCfg
+                );
+            }
         }
 
-        $igCfg = $this->instagramRepo->findConfig();
-        if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnAnalysis() && $igCfg->getIgUserId()) {
-            $this->instagram->notifyAnalysisDone(
-                $project->getTitle(),
-                $checkpoint->getTitle(),
-                $checkpoint->getDate()->format('d M Y'),
-                $highlights,
-                $igCfg
-            );
+        if ($project->isInstagramEnabled()) {
+            $igCfg = $this->instagramRepo->findConfig();
+            if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnAnalysis() && $igCfg->getIgUserId()) {
+                $this->instagram->notifyAnalysisDone(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $highlights,
+                    $igCfg
+                );
+            }
         }
 
-        $liCfg = $this->linkedinRepo->findConfig();
-        if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnAnalysis() && $liCfg->getOrganizationId()) {
-            $this->linkedin->notifyAnalysisDone(
-                $project->getTitle(),
-                $checkpoint->getTitle(),
-                $checkpoint->getDate()->format('d M Y'),
-                $highlights,
-                $liCfg
-            );
+        if ($project->isLinkedinEnabled()) {
+            $liCfg = $this->linkedinRepo->findConfig();
+            if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnAnalysis() && $liCfg->getOrganizationId()) {
+                $this->linkedin->notifyAnalysisDone(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $highlights,
+                    $liCfg
+                );
+            }
         }
     }
 }

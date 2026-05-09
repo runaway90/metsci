@@ -151,6 +151,16 @@ class Project
     #[ORM\Column]
     private bool $telegramOnAnalysis = true;
 
+    // Social media (per-project enable/disable; credentials are global)
+    #[ORM\Column]
+    private bool $facebookEnabled = false;
+
+    #[ORM\Column]
+    private bool $instagramEnabled = false;
+
+    #[ORM\Column]
+    private bool $linkedinEnabled = false;
+
     public function __construct()
     {
         $this->createdAt   = new \DateTimeImmutable();
@@ -279,4 +289,13 @@ class Project
 
     public function isTelegramOnAnalysis(): bool { return $this->telegramOnAnalysis; }
     public function setTelegramOnAnalysis(bool $v): static { $this->telegramOnAnalysis = $v; return $this; }
+
+    public function isFacebookEnabled(): bool { return $this->facebookEnabled; }
+    public function setFacebookEnabled(bool $v): static { $this->facebookEnabled = $v; return $this; }
+
+    public function isInstagramEnabled(): bool { return $this->instagramEnabled; }
+    public function setInstagramEnabled(bool $v): static { $this->instagramEnabled = $v; return $this; }
+
+    public function isLinkedinEnabled(): bool { return $this->linkedinEnabled; }
+    public function setLinkedinEnabled(bool $v): static { $this->linkedinEnabled = $v; return $this; }
 }
