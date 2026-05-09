@@ -1,63 +1,217 @@
 {
-  "_runtime-core.esm-bundler-CbnPVMjN.js": {
-    "file": "assets/runtime-core.esm-bundler-CbnPVMjN.js",
+  "_runtime-core.esm-bundler-DtY4DiYl.js": {
+    "file": "assets/runtime-core.esm-bundler-DtY4DiYl.js",
     "name": "runtime-core.esm-bundler"
   },
-  "assets/app.js": {
-    "file": "assets/app-Cl_zoVAh.js",
-    "name": "app",
-    "src": "assets/app.js",
-    "isEntry": true,
-    "imports": [
-      "_runtime-core.esm-bundler-CbnPVMjN.js"
-    ],
-    "dynamicImports": [
-      "assets/components/CheckpointMetrics.vue",
-      "assets/components/MetricCharts.vue",
-      "assets/components/ProjectValues.vue"
-    ],
-    "css": [
-      "assets/app-JiOVZmsY.css"
-    ]
-  },
-  "assets/components/CheckpointMetrics.vue": {
-    "file": "assets/CheckpointMetrics-BGIUs-8-.js",
-    "name": "CheckpointMetrics",
-    "src": "assets/components/CheckpointMetrics.vue",
-    "isDynamicEntry": true,
+  "_vue3-apexcharts-DkaVa0Z-.js": {
+    "file": "assets/vue3-apexcharts-DkaVa0Z-.js",
+    "name": "vue3-apexcharts",
     "imports": [
       "assets/app.js",
-      "_runtime-core.esm-bundler-CbnPVMjN.js"
-    ],
-    "css": [
-      "assets/CheckpointMetrics-Bd4gYRR1.css"
-    ]
-  },
-  "assets/components/MetricCharts.vue": {
-    "file": "assets/MetricCharts-j-TzuafI.js",
-    "name": "MetricCharts",
-    "src": "assets/components/MetricCharts.vue",
-    "isDynamicEntry": true,
-    "imports": [
-      "assets/app.js",
-      "_runtime-core.esm-bundler-CbnPVMjN.js"
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
     ],
     "dynamicImports": [
       "node_modules/vue3-apexcharts/dist/apexcharts.ssr.esm-fe46cd2d.js"
     ]
   },
+  "assets/app.js": {
+    "file": "assets/app-CbGr9Puy.js",
+    "name": "app",
+    "src": "assets/app.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ],
+    "dynamicImports": [
+      "assets/components/AiIntegrations.vue",
+      "assets/components/CatalogValues.vue",
+      "assets/components/CheckpointCompare.vue",
+      "assets/components/CheckpointMetrics.vue",
+      "assets/components/DashboardCharts.vue",
+      "assets/components/EmailSettings.vue",
+      "assets/components/MetricCharts.vue",
+      "assets/components/ProjectIntegrations.vue",
+      "assets/components/ProjectMembers.vue",
+      "assets/components/ProjectNotifications.vue",
+      "assets/components/ProjectPrompts.vue",
+      "assets/components/ProjectSettings.vue",
+      "assets/components/ProjectValues.vue",
+      "assets/components/ReportGenerator.vue",
+      "assets/components/UnitInput.vue",
+      "assets/components/UnitsPanel.vue"
+    ],
+    "css": [
+      "assets/app-Y2a56zBY.css"
+    ]
+  },
+  "assets/components/AiIntegrations.vue": {
+    "file": "assets/AiIntegrations-Ueo8KO1Z.js",
+    "name": "AiIntegrations",
+    "src": "assets/components/AiIntegrations.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/CatalogValues.vue": {
+    "file": "assets/CatalogValues-k8vrZtrr.js",
+    "name": "CatalogValues",
+    "src": "assets/components/CatalogValues.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "assets/components/UnitInput.vue",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/CheckpointCompare.vue": {
+    "file": "assets/CheckpointCompare-BTTX_jf8.js",
+    "name": "CheckpointCompare",
+    "src": "assets/components/CheckpointCompare.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/CheckpointMetrics.vue": {
+    "file": "assets/CheckpointMetrics-DtW_jfjj.js",
+    "name": "CheckpointMetrics",
+    "src": "assets/components/CheckpointMetrics.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ],
+    "css": [
+      "assets/CheckpointMetrics-Bd4gYRR1.css"
+    ]
+  },
+  "assets/components/DashboardCharts.vue": {
+    "file": "assets/DashboardCharts-Cd6YWMyv.js",
+    "name": "DashboardCharts",
+    "src": "assets/components/DashboardCharts.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_runtime-core.esm-bundler-DtY4DiYl.js",
+      "_vue3-apexcharts-DkaVa0Z-.js"
+    ]
+  },
+  "assets/components/EmailSettings.vue": {
+    "file": "assets/EmailSettings-C3I9LrQi.js",
+    "name": "EmailSettings",
+    "src": "assets/components/EmailSettings.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/MetricCharts.vue": {
+    "file": "assets/MetricCharts-CrFa9Ccp.js",
+    "name": "MetricCharts",
+    "src": "assets/components/MetricCharts.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js",
+      "_vue3-apexcharts-DkaVa0Z-.js"
+    ]
+  },
+  "assets/components/ProjectIntegrations.vue": {
+    "file": "assets/ProjectIntegrations-CYs_sUWL.js",
+    "name": "ProjectIntegrations",
+    "src": "assets/components/ProjectIntegrations.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/ProjectMembers.vue": {
+    "file": "assets/ProjectMembers-TZbYog5G.js",
+    "name": "ProjectMembers",
+    "src": "assets/components/ProjectMembers.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/ProjectNotifications.vue": {
+    "file": "assets/ProjectNotifications-CiZOJdz3.js",
+    "name": "ProjectNotifications",
+    "src": "assets/components/ProjectNotifications.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/ProjectPrompts.vue": {
+    "file": "assets/ProjectPrompts-DXDb_U_7.js",
+    "name": "ProjectPrompts",
+    "src": "assets/components/ProjectPrompts.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/ProjectSettings.vue": {
+    "file": "assets/ProjectSettings-DeYNP9wl.js",
+    "name": "ProjectSettings",
+    "src": "assets/components/ProjectSettings.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
   "assets/components/ProjectValues.vue": {
-    "file": "assets/ProjectValues-BvfxVjiN.js",
+    "file": "assets/ProjectValues-Seb6XQ7E.js",
     "name": "ProjectValues",
     "src": "assets/components/ProjectValues.vue",
     "isDynamicEntry": true,
     "imports": [
       "assets/app.js",
-      "_runtime-core.esm-bundler-CbnPVMjN.js"
+      "assets/components/UnitInput.vue",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/ReportGenerator.vue": {
+    "file": "assets/ReportGenerator-B5rZoQii.js",
+    "name": "ReportGenerator",
+    "src": "assets/components/ReportGenerator.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/UnitInput.vue": {
+    "file": "assets/UnitInput-DX7L1Atz.js",
+    "name": "UnitInput",
+    "src": "assets/components/UnitInput.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
+    ]
+  },
+  "assets/components/UnitsPanel.vue": {
+    "file": "assets/UnitsPanel-DPa_yT3w.js",
+    "name": "UnitsPanel",
+    "src": "assets/components/UnitsPanel.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "assets/app.js",
+      "_runtime-core.esm-bundler-DtY4DiYl.js"
     ]
   },
   "node_modules/vue3-apexcharts/dist/apexcharts.ssr.esm-fe46cd2d.js": {
-    "file": "assets/apexcharts.ssr.esm-fe46cd2d-CgjQxFqm.js",
+    "file": "assets/apexcharts.ssr.esm-fe46cd2d-XW-tzTJa.js",
     "name": "apexcharts.ssr.esm-fe46cd2d",
     "src": "node_modules/vue3-apexcharts/dist/apexcharts.ssr.esm-fe46cd2d.js",
     "isDynamicEntry": true

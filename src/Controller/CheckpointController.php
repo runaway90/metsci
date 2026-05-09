@@ -5,18 +5,20 @@ namespace App\Controller;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Service\TeamsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[Route('/checkpoints', name: 'checkpoint_')]
 class CheckpointController extends AbstractController
 {
     #[Route('/new/{projectId}', name: 'new')]
-    public function new(int $projectId, Request $request, EntityManagerInterface $em): Response
+    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams): Response
     {
         $project = $em->find(Project::class, $projectId);
         $this->denyAccessUnlessGranted('edit', $project);
@@ -30,6 +32,17 @@ class CheckpointController extends AbstractController
 
             $em->persist($checkpoint);
             $em->flush();
+
+            if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnCheckpoint() && $project->getTeamsWebhookUrl()) {
+                $url = $this->generateUrl('checkpoint_show', ['id' => $checkpoint->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+                $teams->notifyCheckpointCreated(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $url,
+                    $project->getTeamsWebhookUrl()
+                );
+            }
 
             $this->addFlash('success', 'Checkpoint created.');
             return $this->redirectToRoute('checkpoint_show', ['id' => $checkpoint->getId()]);

@@ -57,17 +57,49 @@
         </div>
         <div v-else class="text-xs text-slate-300 py-1 px-2 mb-2">No metrics.</div>
 
-        <button @click="openMetricForm(value.id)"
+        <button @click="openMetricForm(value)"
                 class="text-xs text-indigo-500 hover:text-indigo-700 transition-colors mb-1">
           + Add metric
         </button>
 
         <!-- Add metric form -->
         <div v-if="metricForm.valueId === value.id" class="mt-2 p-3 bg-indigo-50 rounded-lg space-y-2">
-          <input v-model="metricForm.name" type="text" placeholder="Metric name"
-                 class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400 bg-white">
-          <input v-model="metricForm.unit" type="text" placeholder="Unit (optional)"
-                 class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400 bg-white">
+          <!-- Metric name with autocomplete -->
+          <div class="relative">
+            <input v-model="metricForm.name"
+                   @focus="metricDropdown = true"
+                   @blur="hideDropdown('metric')"
+                   type="text" placeholder="Metric name"
+                   class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400 bg-white">
+            <div v-if="metricDropdown && metricSuggestions.suggested.length + metricSuggestions.others.length > 0"
+                 class="absolute top-full left-0 right-0 z-20 bg-white border border-slate-200 rounded-md shadow-lg mt-0.5 max-h-52 overflow-y-auto">
+              <template v-if="metricSuggestions.suggested.length > 0">
+                <div class="px-2.5 pt-2 pb-1 text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">
+                  Suggested for "{{ value.name }}"
+                </div>
+                <button v-for="s in metricSuggestions.suggested" :key="s.id"
+                        @mousedown.prevent="pickMetric(s)"
+                        class="w-full text-left px-2.5 py-1.5 text-xs hover:bg-indigo-50 flex items-center gap-2">
+                  <span class="font-medium text-slate-700">{{ s.name }}</span>
+                  <span v-if="s.unit" class="text-slate-400">{{ s.unit }}</span>
+                </button>
+              </template>
+              <template v-if="metricSuggestions.others.length > 0">
+                <div :class="metricSuggestions.suggested.length ? 'border-t border-slate-100' : ''"
+                     class="px-2.5 pt-2 pb-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+                  Other metrics
+                </div>
+                <button v-for="s in metricSuggestions.others" :key="s.id"
+                        @mousedown.prevent="pickMetric(s)"
+                        class="w-full text-left px-2.5 py-1.5 text-xs hover:bg-slate-50 flex items-center gap-2">
+                  <span class="text-slate-600">{{ s.name }}</span>
+                  <span v-if="s.unit" class="text-slate-400">{{ s.unit }}</span>
+                </button>
+              </template>
+            </div>
+          </div>
+          <!-- Unit autocomplete -->
+          <UnitInput v-model="metricForm.unit" :units="units" />
           <div class="flex gap-2">
             <button @click="saveMetric(value)" :disabled="!metricForm.name || saving"
                     class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50">
@@ -92,8 +124,26 @@
 
     <div v-if="showValueForm" class="mt-4 pt-4 border-t border-slate-100 space-y-2">
       <p class="text-xs font-semibold text-slate-600">New value</p>
-      <input v-model="newValue.name" type="text" placeholder="e.g. Scientific contribution"
-             class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400">
+      <!-- Value name with autocomplete -->
+      <div class="relative">
+        <input v-model="newValue.name"
+               @focus="valueDropdown = true"
+               @blur="hideDropdown('value')"
+               type="text" placeholder="e.g. Scientific contribution"
+               class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400">
+        <div v-if="valueDropdown && valueSuggestions.length > 0"
+             class="absolute top-full left-0 right-0 z-20 bg-white border border-slate-200 rounded-md shadow-lg mt-0.5 max-h-48 overflow-y-auto">
+          <div class="px-2.5 pt-2 pb-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+            From catalog
+          </div>
+          <button v-for="s in valueSuggestions" :key="s.id"
+                  @mousedown.prevent="pickValue(s)"
+                  class="w-full text-left px-2.5 py-1.5 text-xs hover:bg-indigo-50">
+            <span class="font-medium text-slate-700">{{ s.name }}</span>
+            <p v-if="s.description" class="text-slate-400 truncate">{{ s.description }}</p>
+          </button>
+        </div>
+      </div>
       <input v-model="newValue.description" type="text" placeholder="Description (optional)"
              class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400">
       <div class="flex gap-2">
@@ -109,7 +159,8 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import UnitInput from './UnitInput.vue'
 
 const props = defineProps({ projectId: Number, values: Array })
 
@@ -117,8 +168,65 @@ const localValues = ref(props.values || [])
 const showValueForm = ref(false)
 const saving = ref(false)
 const newValue = reactive({ name: '', description: '' })
-const metricForm = reactive({ valueId: null, name: '', unit: '' })
+const metricForm = reactive({ valueId: null, currentValue: null, name: '', unit: '' })
 const confirmDialog = reactive({ show: false, title: '', message: '', onConfirm: null })
+const catalog = reactive({ values: [], metrics: [] })
+const units = ref([])
+const valueDropdown = ref(false)
+const metricDropdown = ref(false)
+
+onMounted(() => {
+  fetch('/catalog/data', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json())
+    .then(data => { catalog.values = data.values; catalog.metrics = data.metrics })
+    .catch(() => {})
+  fetch('/units', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json()).then(d => { units.value = d }).catch(() => {})
+})
+
+const valueSuggestions = computed(() => {
+  const existing = new Set(localValues.value.map(v => v.name.toLowerCase()))
+  const q = newValue.name.toLowerCase()
+  return catalog.values.filter(cv =>
+    !existing.has(cv.name.toLowerCase()) &&
+    (q === '' || cv.name.toLowerCase().includes(q))
+  )
+})
+
+const metricSuggestions = computed(() => {
+  const value = metricForm.currentValue
+  if (!value) return { suggested: [], others: [] }
+  const existing = new Set(value.metrics.map(m => m.name.toLowerCase()))
+  const q = metricForm.name.toLowerCase()
+  const filtered = catalog.metrics.filter(cm =>
+    !existing.has(cm.name.toLowerCase()) &&
+    (q === '' || cm.name.toLowerCase().includes(q))
+  )
+  const valueName = value.name.toLowerCase()
+  return {
+    suggested: filtered.filter(cm => cm.suggestedFor?.toLowerCase() === valueName),
+    others:    filtered.filter(cm => cm.suggestedFor?.toLowerCase() !== valueName),
+  }
+})
+
+function hideDropdown(type) {
+  setTimeout(() => {
+    if (type === 'value') valueDropdown.value = false
+    else metricDropdown.value = false
+  }, 150)
+}
+
+function pickValue(s) {
+  newValue.name = s.name
+  newValue.description = s.description || ''
+  valueDropdown.value = false
+}
+
+function pickMetric(s) {
+  metricForm.name = s.name
+  metricForm.unit = s.unit || ''
+  metricDropdown.value = false
+}
 
 function askDelete(type, name, onConfirm) {
   confirmDialog.title = `Delete ${type}`
@@ -127,8 +235,9 @@ function askDelete(type, name, onConfirm) {
   confirmDialog.show = true
 }
 
-function openMetricForm(valueId) {
-  metricForm.valueId = valueId
+function openMetricForm(value) {
+  metricForm.valueId = value.id
+  metricForm.currentValue = value
   metricForm.name = ''
   metricForm.unit = ''
 }
@@ -173,6 +282,7 @@ async function saveMetric(value) {
     const data = await res.json()
     value.metrics.push({ ...data, isActive: true })
     metricForm.valueId = null
+    metricForm.currentValue = null
   } finally {
     saving.value = false
   }

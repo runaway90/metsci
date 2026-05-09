@@ -116,7 +116,18 @@
                         {% if analysis.result %}
                             {% for key, text in analysis.result %}
                             <div class="mb-3">
-                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">{{ key|replace({'_': ' '}) }}</p>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">{{ key|replace({'_': ' '}) }}</p>
+                                    {% if checkpoint.project.jiraEnabled %}
+                                    <button class="jira-create-btn ml-auto shrink-0 text-[10px] font-semibold text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-1.5 py-0.5 rounded transition-colors"
+                                            data-jira-url="{{ path('project_jira_issue', {id: checkpoint.project.id}) }}"
+                                            data-title="[MetSci] {{ (key|replace({'_': ' '})|title) ~ ' — ' ~ checkpoint.title }}"
+                                            data-description="{{ text|e('html_attr') }}"
+                                            data-source="{{ absolute_url(path('checkpoint_show', {id: checkpoint.id})) }}">
+                                        Jira ↗
+                                    </button>
+                                    {% endif %}
+                                </div>
                                 <p class="text-xs text-slate-600 leading-relaxed">{{ text }}</p>
                             </div>
                             {% endfor %}
@@ -132,4 +143,39 @@
         </div>
     </div>
 </div>
+
+{% if checkpoint.project.jiraEnabled %}
+<script>
+document.addEventListener('click', async function(e) {
+    const btn = e.target.closest('.jira-create-btn')
+    if (!btn) return
+    const orig = btn.textContent
+    btn.disabled = true
+    btn.textContent = '…'
+    try {
+        const res  = await fetch(btn.dataset.jiraUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ title: btn.dataset.title, description: btn.dataset.description, sourceUrl: btn.dataset.source }),
+        })
+        const data = await res.json()
+        if (data.ok) {
+            const a = document.createElement('a')
+            a.href = data.url
+            a.target = '_blank'
+            a.className = 'ml-auto shrink-0 text-[10px] font-semibold text-emerald-600 border border-emerald-200 px-1.5 py-0.5 rounded'
+            a.textContent = data.key + ' ↗'
+            btn.replaceWith(a)
+        } else {
+            btn.textContent = 'Error'
+            btn.classList.add('text-red-500', 'border-red-200')
+            setTimeout(() => { btn.textContent = orig; btn.disabled = false; btn.classList.remove('text-red-500', 'border-red-200') }, 3000)
+        }
+    } catch (_) {
+        btn.textContent = orig
+        btn.disabled = false
+    }
+})
+</script>
+{% endif %}
 {% endblock %}

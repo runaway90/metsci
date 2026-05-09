@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: DejaVu Sans, sans-serif;
+    font-size: 9.5pt;
+    color: #1e293b;
+    line-height: 1.45;
+  }
+
+  /* ── Page footer ─────────────────────────────── */
+  .page-footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 28px;
+    border-top: 1px solid #e2e8f0;
+    padding: 0 32px;
+    display: table;
+    width: 100%;
+  }
+  .page-footer td {
+    font-size: 7.5pt;
+    color: #94a3b8;
+    vertical-align: middle;
+    border: none;
+    padding: 0;
+    background: white;
+  }
+
+  /* ── Cover header ────────────────────────────── */
+  .cover-header {
+    background: #4f46e5;
+    padding: 28px 32px 24px;
+    color: white;
+  }
+  .cover-brand {
+    font-size: 9pt;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 10px;
+  }
+  .cover-title {
+    font-size: 20pt;
+    font-weight: bold;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .cover-sub {
+    font-size: 10pt;
+    opacity: 0.8;
+    margin-bottom: 16px;
+  }
+  .cover-meta-table { border-collapse: collapse; }
+  .cover-meta-table td {
+    font-size: 8.5pt;
+    padding: 2px 16px 2px 0;
+    color: rgba(255,255,255,0.85);
+    border: none;
+    background: transparent;
+  }
+  .cover-meta-table td.label {
+    font-weight: bold;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    font-size: 7.5pt;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Body content ────────────────────────────── */
+  .content {
+    padding: 24px 32px 40px;
+  }
+
+  /* ── Description block ───────────────────────── */
+  .description-block {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 9pt;
+    color: #475569;
+  }
+
+  /* ── Section title ───────────────────────────── */
+  .section-title {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #4f46e5;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #4f46e5;
+    margin-bottom: 14px;
+    margin-top: 22px;
+  }
+
+  /* ── Metric block ────────────────────────────── */
+  .metric-header {
+    font-size: 10pt;
+    font-weight: bold;
+    color: #1e293b;
+    margin: 14px 0 6px;
+  }
+  .metric-unit {
+    font-weight: normal;
+    color: #64748b;
+    font-size: 9pt;
+  }
+
+  /* ── Data table ──────────────────────────────── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 8.5pt;
+  }
+  .data-table th {
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 5px 10px;
+    text-align: left;
+    border-bottom: 1px solid #cbd5e1;
+    font-weight: bold;
+  }
+  .data-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: top;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table .val { font-weight: bold; color: #1e293b; }
+  .data-table .comment { color: #94a3b8; font-size: 8pt; font-style: italic; }
+
+  /* ── AI analysis block ───────────────────────── */
+  .analysis-block {
+    border-left: 3px solid #6366f1;
+    background: #fafafe;
+    padding: 9px 14px 9px 14px;
+    margin: 4px 0 16px;
+  }
+  .analysis-label {
+    font-size: 7.5pt;
+    font-weight: bold;
+    color: #6366f1;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 7px;
+  }
+  .analysis-row { margin-bottom: 6px; }
+  .analysis-row-label {
+    font-size: 7.5pt;
+    font-weight: bold;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+  }
+  .analysis-row-text {
+    font-size: 8.5pt;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  /* ── Trends analysis ─────────────────────────── */
+  .trends-block {
+    background: #f0f0ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 6px;
+  }
+  .trends-row { margin-bottom: 10px; }
+  .trends-row:last-child { margin-bottom: 0; }
+  .trends-row-label {
+    font-size: 8pt;
+    font-weight: bold;
+    color: #4f46e5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .trends-row-text {
+    font-size: 8.5pt;
+    color: #334155;
+    line-height: 1.5;
+  }
+
+  /* ── Divider ─────────────────────────────────── */
+  .metric-divider {
+    border: none;
+    border-top: 1px dashed #e2e8f0;
+    margin: 14px 0;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- Fixed footer on every page -->
+<div class="page-footer">
+  <table width="100%"><tr>
+    <td>MetSci — {{ project.title }}</td>
+    <td style="text-align:right">Generated {{ generatedAt|date('d M Y') }}</td>
+  </tr></table>
+</div>
+
+<!-- Cover header -->
+<div class="cover-header">
+  <div class="cover-brand">MetSci · Project Report</div>
+  <div class="cover-title">{{ project.title }}</div>
+  {% if project.description %}
+    <div class="cover-sub">{{ project.description|slice(0, 140) }}{% if project.description|length > 140 %}…{% endif %}</div>
+  {% endif %}
+  <table class="cover-meta-table">
+    <tr>
+      <td class="label">Manager</td>
+      <td>{{ project.manager.fullName }}</td>
+      <td class="label" style="padding-left:24px">Status</td>
+      <td>{{ project.status|capitalize }}</td>
+    </tr>
+    {% if project.startDate or project.endDate %}
+    <tr>
+      <td class="label">Period</td>
+      <td colspan="3">
+        {{ project.startDate ? project.startDate|date('d M Y') : '—' }}
+        &nbsp;→&nbsp;
+        {{ project.endDate ? project.endDate|date('d M Y') : 'ongoing' }}
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td class="label">Metrics</td>
+      <td>{{ metricsCount }} included</td>
+      <td class="label" style="padding-left:24px">Checkpoints</td>
+      <td>{{ project.checkpoints|length }}</td>
+    </tr>
+  </table>
+</div>
+
+<div class="content">
+
+  {% if project.charter %}
+  <div class="description-block">
+    <strong style="font-size:8.5pt;color:#4f46e5;">Project Charter</strong><br/>
+    {{ project.charter|nl2br }}
+  </div>
+  {% endif %}
+
+  {# ── Trends analysis ── #}
+  {% if trends %}
+  <div class="section-title">Project Trends Analysis</div>
+  {% if trends.overall_assessment is defined %}
+  <div class="description-block" style="margin-bottom:12px;">
+    <strong style="font-size:8.5pt;color:#1e293b;">Overall Assessment</strong><br/>
+    <span style="font-size:9pt;color:#334155;">{{ trends.overall_assessment }}</span>
+  </div>
+  {% endif %}
+  <div class="trends-block">
+    {% if trends.key_trends is defined and trends.key_trends %}
+    <div class="trends-row">
+      <div class="trends-row-label">Key Trends</div>
+      <div class="trends-row-text">
+        {% if trends.key_trends is iterable %}
+          {% for item in trends.key_trends %}&bull; {{ item }}<br/>{% endfor %}
+        {% else %}
+          {{ trends.key_trends }}
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if trends.concerns is defined and trends.concerns %}
+    <div class="trends-row">
+      <div class="trends-row-label">Concerns</div>
+      <div class="trends-row-text">
+        {% if trends.concerns is iterable %}
+          {% for item in trends.concerns %}&bull; {{ item }}<br/>{% endfor %}
+        {% else %}
+          {{ trends.concerns }}
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if trends.recommendations is defined and trends.recommendations %}
+    <div class="trends-row">
+      <div class="trends-row-label">Recommendations</div>
+      <div class="trends-row-text">
+        {% if trends.recommendations is iterable %}
+          {% for item in trends.recommendations %}&bull; {{ item }}<br/>{% endfor %}
+        {% else %}
+          {{ trends.recommendations }}
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% if trendsAt %}<p style="font-size:7.5pt;color:#94a3b8;margin-top:4px;">Analysis generated {{ trendsAt }}</p>{% endif %}
+  {% endif %}
+
+  {# ── Metric sections ── #}
+  {% for section in sections %}
+  <div class="{{ not loop.first or trends ? 'page-break' : '' }}">
+    <div class="section-title">{{ section.name }}</div>
+
+    {% for metric in section.metrics %}
+      {% if not loop.first %}<hr class="metric-divider"/>{% endif %}
+
+      <div class="metric-header">
+        {{ metric.name }}
+        {% if metric.unit %}<span class="metric-unit">({{ metric.unit }})</span>{% endif %}
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Checkpoint</th>
+            <th>Date</th>
+            <th>Value{% if metric.unit %} ({{ metric.unit }}){% endif %}</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in metric.rows %}
+          <tr>
+            <td>{{ row.title }}</td>
+            <td>{{ row.date }}</td>
+            <td class="val">{{ row.value }}</td>
+            <td class="comment">{{ row.comment ?? '' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if metric.analysis %}
+      <div class="analysis-block">
+        <div class="analysis-label">AI Analysis{% if metric.analyzedAt %} &nbsp;·&nbsp; {{ metric.analyzedAt }}{% endif %}</div>
+        {% if metric.analysis.trend is defined %}
+        <div class="analysis-row">
+          <div class="analysis-row-label">Trend</div>
+          <div class="analysis-row-text">{{ metric.analysis.trend }}</div>
+        </div>
+        {% endif %}
+        {% if metric.analysis.forecast is defined %}
+        <div class="analysis-row">
+          <div class="analysis-row-label">Forecast</div>
+          <div class="analysis-row-text">{{ metric.analysis.forecast }}</div>
+        </div>
+        {% endif %}
+        {% if metric.analysis.action is defined %}
+        <div class="analysis-row">
+          <div class="analysis-row-label">Recommended Action</div>
+          <div class="analysis-row-text">{{ metric.analysis.action }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+</div>
+</body>
+</html>

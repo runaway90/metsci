@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\CheckpointRepository;
 use App\Repository\ProjectRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -14,7 +15,7 @@ class DashboardController extends AbstractController
     public function index(ProjectRepository $projectRepo, CheckpointRepository $checkpointRepo): Response
     {
         $user = $this->getUser();
-        $projects = $projectRepo->findBy(['manager' => $user], ['createdAt' => 'DESC']);
+        $projects = $projectRepo->findByUser($user);
 
         $totalMetrics = 0;
         $totalCheckpoints = 0;
@@ -39,5 +40,123 @@ class DashboardController extends AbstractController
             'totalMetrics'      => $totalMetrics,
             'recentCheckpoints' => $recentCheckpoints,
         ]);
+    }
+
+    #[Route('/dashboard/charts', name: 'dashboard_charts')]
+    public function charts(ProjectRepository $projectRepo): JsonResponse
+    {
+        $user     = $this->getUser();
+        $projects = $projectRepo->findByUser($user);
+
+        // Collect all metric data keyed by metric name
+        $byName = [];
+
+        foreach ($projects as $project) {
+            $checkpointList = $project->getCheckpoints()->toArray();
+            usort($checkpointList, fn($a, $b) => $a->getDate() <=> $b->getDate());
+
+            foreach ($project->getValues() as $value) {
+                foreach ($value->getMetrics() as $metric) {
+                    if (!$metric->isActive()) {
+                        continue;
+                    }
+
+                    $points = [];
+                    foreach ($checkpointList as $cp) {
+                        foreach ($cp->getMetricEntries() as $entry) {
+                            if ($entry->getMetric()->getId() === $metric->getId()
+                                && $entry->getValue() !== null
+                                && is_numeric($entry->getValue())
+                            ) {
+                                $points[] = [
+                                    'x'     => $cp->getDate()->format('Y-m-d'),
+                                    'label' => $cp->getTitle(),
+                                    'y'     => (float) $entry->getValue(),
+                                ];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (empty($points)) {
+                        continue;
+                    }
+
+                    $name = $metric->getName();
+                    if (!isset($byName[$name])) {
+                        $byName[$name] = ['name' => $name, 'unit' => $metric->getUnit() ?? '', 'series' => []];
+                    }
+
+                    // One series per project (deduplicate if same metric appears twice in same project)
+                    $pid = $project->getId();
+                    if (!isset($byName[$name]['series'][$pid])) {
+                        $byName[$name]['series'][$pid] = [
+                            'projectId'    => $pid,
+                            'projectTitle' => $project->getTitle(),
+                            'data'         => $points,
+                        ];
+                    }
+                }
+            }
+        }
+
+        $comparable       = [];
+        $comparableNames  = [];
+        $byProject        = [];
+
+        foreach ($byName as $name => $metric) {
+            $series = array_values($metric['series']);
+            if (count($series) >= 2) {
+                $comparable[]          = ['name' => $metric['name'], 'unit' => $metric['unit'], 'series' => $series];
+                $comparableNames[$name] = true;
+            }
+        }
+
+        // Per-project metrics not already in comparable
+        foreach ($projects as $project) {
+            $metrics = [];
+            $checkpointList = $project->getCheckpoints()->toArray();
+            usort($checkpointList, fn($a, $b) => $a->getDate() <=> $b->getDate());
+            $checkpointLabels = array_map(fn($cp) => $cp->getTitle(), $checkpointList);
+
+            foreach ($project->getValues() as $value) {
+                foreach ($value->getMetrics() as $metric) {
+                    if (!$metric->isActive() || isset($comparableNames[$metric->getName()])) {
+                        continue;
+                    }
+
+                    $values = [];
+                    foreach ($checkpointList as $cp) {
+                        $found = null;
+                        foreach ($cp->getMetricEntries() as $entry) {
+                            if ($entry->getMetric()->getId() === $metric->getId()) {
+                                $found = is_numeric($entry->getValue()) ? (float) $entry->getValue() : null;
+                                break;
+                            }
+                        }
+                        $values[] = $found;
+                    }
+
+                    if (array_filter($values, fn($v) => $v !== null)) {
+                        $metrics[] = [
+                            'name'   => $metric->getName(),
+                            'unit'   => $metric->getUnit() ?? '',
+                            'values' => $values,
+                        ];
+                    }
+                }
+            }
+
+            if (!empty($metrics)) {
+                $byProject[] = [
+                    'projectId'    => $project->getId(),
+                    'projectTitle' => $project->getTitle(),
+                    'checkpoints'  => $checkpointLabels,
+                    'metrics'      => $metrics,
+                ];
+            }
+        }
+
+        return $this->json(['comparable' => $comparable, 'byProject' => $byProject]);
     }
 }

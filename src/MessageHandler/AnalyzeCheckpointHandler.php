@@ -6,6 +6,7 @@ use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Service\ClaudeAnalysisService;
+use App\Service\TeamsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -15,6 +16,7 @@ class AnalyzeCheckpointHandler
     public function __construct(
         private EntityManagerInterface $em,
         private ClaudeAnalysisService $claude,
+        private TeamsNotificationService $teams,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -76,5 +78,26 @@ class AnalyzeCheckpointHandler
 
         $checkpoint->setStatus('done');
         $this->em->flush();
+
+        $project = $checkpoint->getProject();
+        if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnAnalysis() && $project->getTeamsWebhookUrl()) {
+            // Collect a brief summary from completed analyses
+            $highlights = [];
+            foreach ($checkpoint->getAnalyses() as $a) {
+                if ($a->getStatus() === AiAnalysis::STATUS_DONE && $a->getResult()) {
+                    foreach ($a->getResult() as $key => $text) {
+                        $highlights[] = ['label' => ucwords(str_replace('_', ' ', $key)), 'text' => $text];
+                        if (count($highlights) >= 3) break 2;
+                    }
+                }
+            }
+            $this->teams->notifyAnalysisDone(
+                $project->getTitle(),
+                $checkpoint->getTitle(),
+                $checkpoint->getDate()->format('d M Y'),
+                $highlights,
+                $project->getTeamsWebhookUrl()
+            );
+        }
     }
 }

@@ -6,6 +6,7 @@ use App\Entity\Project;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class ProjectChartsController extends AbstractController
 {
@@ -14,9 +15,11 @@ class ProjectChartsController extends AbstractController
     {
         $this->denyAccessUnlessGranted('view', $project);
 
-        $checkpoints = [];
+        $checkpoints  = [];
+        $cpTimestamps = [];
         foreach ($project->getCheckpoints() as $cp) {
-            $checkpoints[] = $cp->getDate()->format('d M Y');
+            $checkpoints[]  = $cp->getDate()->format('d M Y');
+            $cpTimestamps[] = $cp->getDate()->getTimestamp();
         }
 
         $values = [];
@@ -41,9 +44,18 @@ class ProjectChartsController extends AbstractController
 
                 if (array_filter($valuesByCheckpoint, fn($v) => $v !== null)) {
                     $metrics[] = [
-                        'name'   => $metric->getName(),
-                        'unit'   => $metric->getUnit(),
-                        'values' => $valuesByCheckpoint,
+                        'id'         => $metric->getId(),
+                        'name'       => $metric->getName(),
+                        'unit'       => $metric->getUnit(),
+                        'values'     => $valuesByCheckpoint,
+                        'analyzeUrl'  => $this->generateUrl('metric_analyze', [
+                            'projectId' => $project->getId(),
+                            'valueId'   => $value->getId(),
+                            'id'        => $metric->getId(),
+                        ]),
+                        'analysis'    => $metric->getMetricAnalysis(),
+                        'analyzedAt'  => $metric->getMetricAnalyzedAt()?->format('d M Y, H:i'),
+                        'analyzedAtTs' => $metric->getMetricAnalyzedAt()?->getTimestamp(),
                     ];
                 }
             }
@@ -57,8 +69,9 @@ class ProjectChartsController extends AbstractController
         }
 
         return $this->json([
-            'checkpoints' => $checkpoints,
-            'values'      => $values,
+            'checkpoints'  => $checkpoints,
+            'cpTimestamps' => $cpTimestamps,
+            'values'       => $values,
         ]);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\MetricRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MetricRepository::class)]
@@ -38,6 +39,12 @@ class Metric
 
     #[ORM\Column]
     private \DateTimeImmutable $addedAt;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $metricAnalysis = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $metricAnalyzedAt = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
@@ -79,4 +86,10 @@ class Metric
     public function setAddedAtCheckpoint(?Checkpoint $checkpoint): static { $this->addedAtCheckpoint = $checkpoint; return $this; }
 
     public function getEntries(): Collection { return $this->entries; }
+
+    public function getMetricAnalysis(): ?array { return $this->metricAnalysis; }
+    public function setMetricAnalysis(?array $a): static { $this->metricAnalysis = $a; return $this; }
+
+    public function getMetricAnalyzedAt(): ?\DateTimeImmutable { return $this->metricAnalyzedAt; }
+    public function setMetricAnalyzedAt(?\DateTimeImmutable $d): static { $this->metricAnalyzedAt = $d; return $this; }
 }

@@ -107,18 +107,31 @@
                     {% for item in recentCheckpoints %}
                     <a href="{{ path('checkpoint_show', {id: item.checkpoint.id}) }}"
                        class="flex items-start gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors block">
-                        <div class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0
+                        <div class="w-1.5 h-1.5 rounded-full mt-2 shrink-0
                             {{ item.checkpoint.status == 'done' ? 'bg-emerald-400' : 'bg-amber-400' }}"></div>
                         <div class="min-w-0">
+                            <p class="text-[10px] font-semibold text-indigo-500 uppercase tracking-wide truncate mb-0.5">
+                                {{ item.project.title }}
+                            </p>
                             <p class="text-xs font-medium text-slate-700 truncate">{{ item.checkpoint.title }}</p>
-                            <p class="text-xs text-slate-400 truncate mt-0.5">{{ item.project.title }}</p>
-                            <p class="text-xs text-slate-300 mt-1">{{ item.checkpoint.date|date('d M Y') }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">{{ item.checkpoint.date|date('d M Y') }}</p>
                         </div>
                     </a>
                     {% endfor %}
                 </div>
             {% endif %}
         </div>
+    </div>
+</div>
+
+{# Metric charts #}
+<div class="mt-8">
+    <div class="card overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-sm font-semibold text-slate-800">Metric Trends</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Metrics shared across projects are compared side-by-side.</p>
+        </div>
+        <div class="p-6" data-vue-component="DashboardCharts" data-props="{}"></div>
     </div>
 </div>
 

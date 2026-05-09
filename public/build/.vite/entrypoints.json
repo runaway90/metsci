@@ -3,19 +3,32 @@
   "entryPoints": {
     "app": {
       "css": [
-        "/build/assets/app-JiOVZmsY.css"
+        "/build/assets/app-Y2a56zBY.css"
       ],
       "dynamic": [
-        "/build/assets/CheckpointMetrics-BGIUs-8-.js",
-        "/build/assets/MetricCharts-j-TzuafI.js",
-        "/build/assets/ProjectValues-BvfxVjiN.js"
+        "/build/assets/AiIntegrations-Ueo8KO1Z.js",
+        "/build/assets/CatalogValues-k8vrZtrr.js",
+        "/build/assets/CheckpointCompare-BTTX_jf8.js",
+        "/build/assets/CheckpointMetrics-DtW_jfjj.js",
+        "/build/assets/DashboardCharts-Cd6YWMyv.js",
+        "/build/assets/EmailSettings-C3I9LrQi.js",
+        "/build/assets/MetricCharts-CrFa9Ccp.js",
+        "/build/assets/ProjectIntegrations-CYs_sUWL.js",
+        "/build/assets/ProjectMembers-TZbYog5G.js",
+        "/build/assets/ProjectNotifications-CiZOJdz3.js",
+        "/build/assets/ProjectPrompts-DXDb_U_7.js",
+        "/build/assets/ProjectSettings-DeYNP9wl.js",
+        "/build/assets/ProjectValues-Seb6XQ7E.js",
+        "/build/assets/ReportGenerator-B5rZoQii.js",
+        "/build/assets/UnitInput-DX7L1Atz.js",
+        "/build/assets/UnitsPanel-DPa_yT3w.js"
       ],
       "js": [
-        "/build/assets/app-Cl_zoVAh.js"
+        "/build/assets/app-CbGr9Puy.js"
       ],
       "legacy": false,
       "preload": [
-        "/build/assets/runtime-core.esm-bundler-CbnPVMjN.js"
+        "/build/assets/runtime-core.esm-bundler-DtY4DiYl.js"
       ]
     }
   },

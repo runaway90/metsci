@@ -1,0 +1,31 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Notifications — MetSci{% endblock %}
+{% block breadcrumb %}
+    <span class="font-semibold text-slate-800">Notifications</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <div class="mb-6">
+        <h2 class="text-base font-semibold text-slate-800">Notifications</h2>
+        <p class="text-sm text-slate-500 mt-1">
+            Configure global SMTP settings used to send notification emails from MetSci.
+        </p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div data-vue-component="EmailSettings" data-props="{{ {
+            enabled:        cfg.isEnabled(),
+            host:           cfg.getHost() ?? '',
+            port:           cfg.getPort() ?? 587,
+            encryption:     cfg.getEncryption(),
+            username:       cfg.getUsername() ?? '',
+            hasExistingPwd: cfg.getPassword() is not null,
+            fromEmail:      cfg.getFromEmail() ?? '',
+            fromName:       cfg.getFromName() ?? '',
+            saveUrl:        path('settings_email_save'),
+            testUrl:        path('settings_email_test')
+        }|json_encode }}"></div>
+    </div>
+</div>
+{% endblock %}

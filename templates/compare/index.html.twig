@@ -1,0 +1,24 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Checkpoint Analyzer — MetSci{% endblock %}
+{% block breadcrumb %}
+    <span class="font-semibold text-slate-800">Checkpoint Analyzer</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-none">
+    <div class="mb-6">
+        <h2 class="text-base font-semibold text-slate-800">Checkpoint Analyzer</h2>
+        <p class="text-sm text-slate-500 mt-1">Select a project and two checkpoints to see a side-by-side delta view of every metric.</p>
+    </div>
+
+    <div data-vue-component="CheckpointCompare"
+         data-props="{{ {
+             projects:       projectsData,
+             checkpointsUrl: path('compare_checkpoints'),
+             dataUrl:        path('compare_data'),
+             analyzeUrl:     path('compare_analyze'),
+             sendEmailUrl:   path('compare_send_email')
+         }|json_encode }}">
+    </div>
+</div>
+{% endblock %}

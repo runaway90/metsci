@@ -1,0 +1,209 @@
+<template>
+  <div class="p-5">
+    <!-- Confirm dialog -->
+    <div v-if="confirmDialog.show"
+         class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center"
+         @click.self="confirmDialog.show = false">
+      <div class="bg-white rounded-xl shadow-xl p-6 w-80">
+        <h3 class="font-semibold text-slate-800 mb-1">{{ confirmDialog.title }}</h3>
+        <p class="text-sm text-slate-500 mb-5">{{ confirmDialog.message }}</p>
+        <div class="flex gap-3">
+          <button @click="confirmDialog.onConfirm"
+                  class="flex-1 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium">
+            Delete
+          </button>
+          <button @click="confirmDialog.show = false"
+                  class="flex-1 py-2 text-sm bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="localValues.length === 0 && !showValueForm" class="text-center py-8">
+      <p class="text-xs text-slate-400">No catalog values defined yet.</p>
+    </div>
+
+    <div v-for="(value, vi) in localValues" :key="value.id">
+      <div class="group">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-sm font-semibold text-slate-700">{{ value.name }}</span>
+            <span v-if="value.isSystem"
+                  class="shrink-0 text-[10px] px-1.5 py-0.5 bg-indigo-50 text-indigo-400 rounded font-medium">system</span>
+          </div>
+          <button v-if="!value.isSystem"
+                  @click="askDelete('value', value.name, () => deleteValue(vi))"
+                  class="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-300 hover:text-red-400 rounded ml-2 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+            </svg>
+          </button>
+        </div>
+        <p v-if="value.description" class="text-xs text-slate-400 mb-2">{{ value.description }}</p>
+
+        <div v-if="value.metrics.length > 0" class="space-y-1 mb-2">
+          <div v-for="(m, mi) in value.metrics" :key="m.id"
+               class="group/metric flex items-start gap-2 text-xs text-slate-500 py-1.5 px-2 bg-slate-50 rounded-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-300 shrink-0 mt-1"></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-medium">{{ m.name }}</span>
+                <span v-if="m.unit" class="text-slate-300">· {{ m.unit }}</span>
+                <span v-if="m.isSystem"
+                      class="text-[10px] px-1 py-0.5 bg-slate-100 text-slate-400 rounded">system</span>
+              </div>
+              <p v-if="m.description" class="text-slate-400 mt-0.5 truncate">{{ m.description }}</p>
+            </div>
+            <button v-if="!m.isSystem"
+                    @click="askDelete('metric', m.name, () => deleteMetric(value, mi))"
+                    class="opacity-0 group-hover/metric:opacity-100 transition-opacity text-slate-300 hover:text-red-400 shrink-0 mt-0.5">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div v-else class="text-xs text-slate-300 py-1 px-2 mb-2">No metrics yet.</div>
+
+        <button @click="openMetricForm(value.id)"
+                class="text-xs text-indigo-500 hover:text-indigo-700 transition-colors">
+          + Add metric
+        </button>
+
+        <!-- Add metric form -->
+        <div v-if="metricForm.valueId === value.id" class="mt-2 p-3 bg-indigo-50 rounded-lg space-y-2">
+          <input v-model="metricForm.name" type="text" placeholder="Metric name"
+                 class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400 bg-white">
+
+          <!-- Unit autocomplete -->
+          <UnitInput v-model="metricForm.unit" :units="units" />
+
+          <input v-model="metricForm.description" type="text" placeholder="Description (optional)"
+                 class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400 bg-white">
+          <div class="flex gap-2">
+            <button @click="saveMetric(value)" :disabled="!metricForm.name || saving"
+                    class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50">
+              {{ saving ? '...' : 'Add' }}
+            </button>
+            <button @click="metricForm.valueId = null"
+                    class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="vi < localValues.length - 1" class="border-b border-slate-100 my-4"></div>
+    </div>
+
+    <div v-if="!showValueForm" class="mt-4 pt-4" :class="localValues.length ? 'border-t border-slate-100' : ''">
+      <button @click="showValueForm = true"
+              class="w-full py-2 text-xs text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg border border-dashed border-slate-200 hover:border-indigo-300 transition-all">
+        + Add catalog value
+      </button>
+    </div>
+
+    <div v-if="showValueForm" class="mt-4 pt-4 border-t border-slate-100 space-y-2">
+      <p class="text-xs font-semibold text-slate-600">New catalog value</p>
+      <input v-model="newValue.name" type="text" placeholder="e.g. Scientific contribution"
+             class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400">
+      <input v-model="newValue.description" type="text" placeholder="Description (optional)"
+             class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md outline-none focus:border-indigo-400">
+      <div class="flex gap-2">
+        <button @click="saveValue" :disabled="!newValue.name || saving"
+                class="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50">
+          {{ saving ? 'Saving...' : 'Add value' }}
+        </button>
+        <button @click="showValueForm = false"
+                class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700">Cancel</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import UnitInput from './UnitInput.vue'
+
+const props = defineProps({ values: Array })
+
+const localValues = ref(props.values || [])
+const showValueForm = ref(false)
+const saving = ref(false)
+const newValue = reactive({ name: '', description: '' })
+const metricForm = reactive({ valueId: null, name: '', unit: '', description: '' })
+const confirmDialog = reactive({ show: false, title: '', message: '', onConfirm: null })
+const units = ref([])
+
+onMounted(() => {
+  fetch('/units', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json()).then(d => { units.value = d }).catch(() => {})
+})
+
+function askDelete(type, name, onConfirm) {
+  confirmDialog.title = `Delete ${type}`
+  confirmDialog.message = `Are you sure you want to delete "${name}"? This action cannot be undone.`
+  confirmDialog.onConfirm = () => { confirmDialog.show = false; onConfirm() }
+  confirmDialog.show = true
+}
+
+function openMetricForm(valueId) {
+  metricForm.valueId = valueId
+  metricForm.name = ''
+  metricForm.unit = ''
+  metricForm.description = ''
+}
+
+async function saveValue() {
+  if (!newValue.name) return
+  saving.value = true
+  try {
+    const res = await fetch('/catalog/values', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ name: newValue.name, description: newValue.description }),
+    })
+    const data = await res.json()
+    localValues.value.push(data)
+    newValue.name = ''
+    newValue.description = ''
+    showValueForm.value = false
+  } finally {
+    saving.value = false
+  }
+}
+
+async function deleteValue(vi) {
+  const value = localValues.value[vi]
+  await fetch(`/catalog/values/${value.id}`, {
+    method: 'DELETE',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  })
+  localValues.value.splice(vi, 1)
+}
+
+async function saveMetric(value) {
+  if (!metricForm.name) return
+  saving.value = true
+  try {
+    const res = await fetch(`/catalog/values/${value.id}/metrics`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      body: JSON.stringify({ name: metricForm.name, unit: metricForm.unit, description: metricForm.description }),
+    })
+    const data = await res.json()
+    value.metrics.push(data)
+    metricForm.valueId = null
+  } finally {
+    saving.value = false
+  }
+}
+
+async function deleteMetric(value, mi) {
+  const metric = value.metrics[mi]
+  await fetch(`/catalog/values/${value.id}/metrics/${metric.id}`, {
+    method: 'DELETE',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  })
+  value.metrics.splice(mi, 1)
+}
+</script>

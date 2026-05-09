@@ -1,0 +1,44 @@
+{% extends 'layout/app.html.twig' %}
+{% block title %}Metrics Catalog — MetSci{% endblock %}
+{% block breadcrumb %}
+    <span class="font-semibold text-slate-800">Metrics Catalog</span>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h2 class="text-base font-semibold text-slate-800">Values & Metrics Catalog</h2>
+    <p class="text-sm text-slate-500 mt-1">
+        Global list of values and metrics reused across projects.
+        <span class="px-1.5 py-0.5 bg-indigo-50 text-indigo-400 rounded text-xs font-medium">system</span>
+        entries are built-in and cannot be deleted.
+    </p>
+</div>
+
+<div class="grid grid-cols-3 gap-6">
+    {# Left — Values & Metrics #}
+    <div class="col-span-2">
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Value categories & metrics</h3>
+                <p class="text-xs text-slate-400 mt-0.5">{{ values|length }} categories</p>
+            </div>
+            <div data-vue-component="CatalogValues"
+                 data-props="{{ { values: values }|json_encode }}">
+            </div>
+        </div>
+    </div>
+
+    {# Right — Units #}
+    <div>
+        <div class="card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800 text-sm">Units</h3>
+                <p class="text-xs text-slate-400 mt-0.5">{{ units|length }} units available</p>
+            </div>
+            <div data-vue-component="UnitsPanel"
+                 data-props="{{ { units: units }|json_encode }}">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
