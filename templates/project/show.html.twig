@@ -243,6 +243,10 @@
                      smsPhones:                  project.smsPhones ?? [],
                      smsOnCheckpoint:            project.smsOnCheckpoint,
                      smsOnAnalysis:              project.smsOnAnalysis,
+                     telegramEnabled:            project.telegramEnabled,
+                     telegramChatId:             project.telegramChatId ?? '',
+                     telegramOnCheckpoint:       project.telegramOnCheckpoint,
+                     telegramOnAnalysis:         project.telegramOnAnalysis,
                      saveUrl:                    path('project_settings_save', {id: project.id})
                  }|json_encode }}">
             </div>

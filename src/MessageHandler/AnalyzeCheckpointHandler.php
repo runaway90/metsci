@@ -6,9 +6,11 @@ use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\SmsConfigRepository;
+use App\Repository\TelegramConfigRepository;
 use App\Service\ClaudeAnalysisService;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
+use App\Service\TelegramNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -21,6 +23,8 @@ class AnalyzeCheckpointHandler
         private TeamsNotificationService $teams,
         private SmsNotificationService $sms,
         private SmsConfigRepository $smsRepo,
+        private TelegramNotificationService $telegram,
+        private TelegramConfigRepository $telegramRepo,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -97,17 +101,18 @@ class AnalyzeCheckpointHandler
             }
         }
 
-        if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnAnalysis() && $project->getTeamsWebhookUrl()) {
-            // Collect a brief summary from completed analyses
-            $highlights = [];
-            foreach ($checkpoint->getAnalyses() as $a) {
-                if ($a->getStatus() === AiAnalysis::STATUS_DONE && $a->getResult()) {
-                    foreach ($a->getResult() as $key => $text) {
-                        $highlights[] = ['label' => ucwords(str_replace('_', ' ', $key)), 'text' => $text];
-                        if (count($highlights) >= 3) break 2;
-                    }
+        // Collect highlights for rich notifications
+        $highlights = [];
+        foreach ($checkpoint->getAnalyses() as $a) {
+            if ($a->getStatus() === AiAnalysis::STATUS_DONE && $a->getResult()) {
+                foreach ($a->getResult() as $key => $text) {
+                    $highlights[] = ['label' => ucwords(str_replace('_', ' ', $key)), 'text' => $text];
+                    if (count($highlights) >= 3) break 2;
                 }
             }
+        }
+
+        if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnAnalysis() && $project->getTeamsWebhookUrl()) {
             $this->teams->notifyAnalysisDone(
                 $project->getTitle(),
                 $checkpoint->getTitle(),
@@ -115,6 +120,20 @@ class AnalyzeCheckpointHandler
                 $highlights,
                 $project->getTeamsWebhookUrl()
             );
+        }
+
+        if ($project->isTelegramEnabled() && $project->isTelegramOnAnalysis() && $project->getTelegramChatId()) {
+            $telegramCfg = $this->telegramRepo->findConfig();
+            if ($telegramCfg && $telegramCfg->isEnabled() && $telegramCfg->getBotToken()) {
+                $this->telegram->notifyAnalysisDone(
+                    $project->getTitle(),
+                    $checkpoint->getTitle(),
+                    $checkpoint->getDate()->format('d M Y'),
+                    $highlights,
+                    $project->getTelegramChatId(),
+                    $telegramCfg
+                );
+            }
         }
     }
 }

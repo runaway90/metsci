@@ -4,9 +4,12 @@ namespace App\Controller;
 
 use App\Entity\SmtpConfig;
 use App\Entity\SmsConfig;
+use App\Entity\TelegramConfig;
 use App\Repository\SmtpConfigRepository;
 use App\Repository\SmsConfigRepository;
+use App\Repository\TelegramConfigRepository;
 use App\Service\SmsNotificationService;
+use App\Service\TelegramNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,11 +23,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class SettingsController extends AbstractController
 {
     #[Route('/notifications', name: 'notifications')]
-    public function notifications(SmtpConfigRepository $smtpRepo, SmsConfigRepository $smsRepo): Response
+    public function notifications(SmtpConfigRepository $smtpRepo, SmsConfigRepository $smsRepo, TelegramConfigRepository $telegramRepo): Response
     {
         return $this->render('settings/notifications.html.twig', [
-            'smtp' => $smtpRepo->findConfig() ?? new SmtpConfig(),
-            'sms'  => $smsRepo->findConfig()  ?? new SmsConfig(),
+            'smtp'     => $smtpRepo->findConfig()     ?? new SmtpConfig(),
+            'sms'      => $smsRepo->findConfig()       ?? new SmsConfig(),
+            'telegram' => $telegramRepo->findConfig()  ?? new TelegramConfig(),
         ]);
     }
 
@@ -155,6 +159,53 @@ class SettingsController extends AbstractController
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test SMS sent to {$to}."]
             : ['ok' => false, 'message' => 'Twilio returned an error. Check your credentials and phone numbers.']
+        );
+    }
+
+    #[Route('/telegram/save', name: 'telegram_save', methods: ['POST'])]
+    public function telegramSave(Request $request, TelegramConfigRepository $repo, EntityManagerInterface $em): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new TelegramConfig();
+
+        $cfg->setEnabled((bool) ($d['enabled'] ?? false));
+        if (!empty($d['botToken'])) {
+            $cfg->setBotToken($d['botToken']);
+        }
+
+        if ($cfg->getId() === null) {
+            $em->persist($cfg);
+        }
+        $em->flush();
+
+        return $this->json(['ok' => true]);
+    }
+
+    #[Route('/telegram/test', name: 'telegram_test', methods: ['POST'])]
+    public function telegramTest(Request $request, TelegramConfigRepository $repo, TelegramNotificationService $telegram): JsonResponse
+    {
+        $d   = json_decode($request->getContent(), true);
+        $cfg = $repo->findConfig() ?? new TelegramConfig();
+
+        $token  = $d['botToken'] ?? $cfg->getBotToken() ?? '';
+        $chatId = trim($d['testChatId'] ?? '');
+
+        if (!$token) {
+            return $this->json(['ok' => false, 'message' => 'Bot token is required.']);
+        }
+        if (!$chatId) {
+            return $this->json(['ok' => false, 'message' => 'Chat ID is required for the test.']);
+        }
+
+        $testCfg = new TelegramConfig();
+        $testCfg->setEnabled(true);
+        $testCfg->setBotToken($token);
+
+        $ok = $telegram->send($chatId, 'MetSci: test message — Telegram notifications are working.', $testCfg);
+
+        return $this->json($ok
+            ? ['ok' => true,  'message' => "Test message sent to chat {$chatId}."]
+            : ['ok' => false, 'message' => 'Telegram returned an error. Check your bot token and chat ID.']
         );
     }
 }

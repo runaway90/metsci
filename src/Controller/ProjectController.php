@@ -156,6 +156,13 @@ class ProjectController extends AbstractController
             $project->setTeamsNotifyOnAnalysis((bool) ($d['teamsNotifyOnAnalysis'] ?? true));
         }
 
+        if (array_key_exists('telegramEnabled', $d)) {
+            $project->setTelegramEnabled((bool) $d['telegramEnabled']);
+            $project->setTelegramChatId($d['telegramChatId'] ?: null);
+            $project->setTelegramOnCheckpoint((bool) ($d['telegramOnCheckpoint'] ?? true));
+            $project->setTelegramOnAnalysis((bool) ($d['telegramOnAnalysis'] ?? true));
+        }
+
         $em->flush();
         return $this->json(['ok' => true]);
     }

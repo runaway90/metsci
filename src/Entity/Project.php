@@ -138,6 +138,19 @@ class Project
     #[ORM\Column]
     private bool $teamsNotifyOnAnalysis = true;
 
+    // Telegram integration
+    #[ORM\Column]
+    private bool $telegramEnabled = false;
+
+    #[ORM\Column(length: 128, nullable: true)]
+    private ?string $telegramChatId = null;
+
+    #[ORM\Column]
+    private bool $telegramOnCheckpoint = true;
+
+    #[ORM\Column]
+    private bool $telegramOnAnalysis = true;
+
     public function __construct()
     {
         $this->createdAt   = new \DateTimeImmutable();
@@ -254,4 +267,16 @@ class Project
 
     public function isTeamsNotifyOnAnalysis(): bool { return $this->teamsNotifyOnAnalysis; }
     public function setTeamsNotifyOnAnalysis(bool $v): static { $this->teamsNotifyOnAnalysis = $v; return $this; }
+
+    public function isTelegramEnabled(): bool { return $this->telegramEnabled; }
+    public function setTelegramEnabled(bool $v): static { $this->telegramEnabled = $v; return $this; }
+
+    public function getTelegramChatId(): ?string { return $this->telegramChatId; }
+    public function setTelegramChatId(?string $v): static { $this->telegramChatId = $v; return $this; }
+
+    public function isTelegramOnCheckpoint(): bool { return $this->telegramOnCheckpoint; }
+    public function setTelegramOnCheckpoint(bool $v): static { $this->telegramOnCheckpoint = $v; return $this; }
+
+    public function isTelegramOnAnalysis(): bool { return $this->telegramOnAnalysis; }
+    public function setTelegramOnAnalysis(bool $v): static { $this->telegramOnAnalysis = $v; return $this; }
 }

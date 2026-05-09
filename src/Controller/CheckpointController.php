@@ -6,8 +6,10 @@ use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\SmsConfigRepository;
+use App\Repository\TelegramConfigRepository;
 use App\Service\SmsNotificationService;
 use App\Service\TeamsNotificationService;
+use App\Service\TelegramNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +22,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CheckpointController extends AbstractController
 {
     #[Route('/new/{projectId}', name: 'new')]
-    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo): Response
+    public function new(int $projectId, Request $request, EntityManagerInterface $em, TeamsNotificationService $teams, SmsNotificationService $sms, SmsConfigRepository $smsRepo, TelegramNotificationService $telegram, TelegramConfigRepository $telegramRepo): Response
     {
         $project = $em->find(Project::class, $projectId);
         $this->denyAccessUnlessGranted('edit', $project);
@@ -57,6 +59,19 @@ class CheckpointController extends AbstractController
                     $url,
                     $project->getTeamsWebhookUrl()
                 );
+            }
+
+            if ($project->isTelegramEnabled() && $project->isTelegramOnCheckpoint() && $project->getTelegramChatId()) {
+                $telegramCfg = $telegramRepo->findConfig();
+                if ($telegramCfg && $telegramCfg->isEnabled() && $telegramCfg->getBotToken()) {
+                    $telegram->notifyCheckpointCreated(
+                        $project->getTitle(),
+                        $checkpoint->getTitle(),
+                        $checkpoint->getDate()->format('d M Y'),
+                        $project->getTelegramChatId(),
+                        $telegramCfg
+                    );
+                }
             }
 
             $this->addFlash('success', 'Checkpoint created.');

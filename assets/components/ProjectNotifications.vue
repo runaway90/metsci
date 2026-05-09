@@ -241,7 +241,51 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
           </svg>
           <p class="text-[11px] text-slate-500">Twilio credentials are configured globally under
-            <a href="/settings/sms" class="text-indigo-500 hover:underline">Settings → SMS</a>.</p>
+            <a href="/settings/notifications#sms" class="text-indigo-500 hover:underline">Settings → Notifications → SMS</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telegram section -->
+    <div class="p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-800">Telegram Notifications</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Post alerts to a Telegram chat or channel.</p>
+        </div>
+        <button @click="telegramEnabled = !telegramEnabled"
+                class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200"
+                :class="telegramEnabled ? 'bg-indigo-500' : 'bg-slate-200'">
+          <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200"
+                :class="telegramEnabled ? 'translate-x-4' : 'translate-x-0'"/>
+        </button>
+      </div>
+
+      <div :class="telegramEnabled ? 'opacity-100' : 'opacity-40 pointer-events-none'" class="transition-opacity space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Chat ID</label>
+          <input v-model="telegramChatId" type="text" placeholder="-1001234567890 or @channelname"
+                 class="form-input w-full text-sm font-mono"/>
+          <p class="text-[11px] text-slate-400 mt-1">Numeric chat ID or public @username. Add <strong>@userinfobot</strong> to your group to find its ID.</p>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" v-model="telegramOnCheckpoint" class="w-4 h-4 rounded border-slate-300 text-indigo-600 accent-indigo-600"/>
+            <span class="text-xs text-slate-600">New checkpoint</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" v-model="telegramOnAnalysis" class="w-4 h-4 rounded border-slate-300 text-indigo-600 accent-indigo-600"/>
+            <span class="text-xs text-slate-600">AI analysis done</span>
+          </label>
+        </div>
+
+        <div class="flex items-start gap-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+          </svg>
+          <p class="text-[11px] text-slate-500">Bot token is configured globally under
+            <a href="/settings/notifications#telegram" class="text-indigo-500 hover:underline">Settings → Notifications → Telegram</a>.</p>
         </div>
       </div>
     </div>
@@ -284,6 +328,10 @@ const props = defineProps({
   smsPhones:                { type: Array,   default: () => [] },
   smsOnCheckpoint:          { type: Boolean, default: true },
   smsOnAnalysis:            { type: Boolean, default: true },
+  telegramEnabled:          { type: Boolean, default: false },
+  telegramChatId:           { type: String,  default: '' },
+  telegramOnCheckpoint:     { type: Boolean, default: true },
+  telegramOnAnalysis:       { type: Boolean, default: true },
   saveUrl:                  String,
 })
 
@@ -303,6 +351,10 @@ const smsPhones                = ref([...props.smsPhones])
 const smsOnCheckpoint          = ref(props.smsOnCheckpoint)
 const smsOnAnalysis            = ref(props.smsOnAnalysis)
 const phoneInput               = ref('')
+const telegramEnabled          = ref(props.telegramEnabled)
+const telegramChatId           = ref(props.telegramChatId ?? '')
+const telegramOnCheckpoint     = ref(props.telegramOnCheckpoint)
+const telegramOnAnalysis       = ref(props.telegramOnAnalysis)
 
 const saving    = ref(false)
 const saved     = ref(false)
@@ -355,6 +407,10 @@ async function save() {
         smsPhones:                smsPhones.value,
         smsOnCheckpoint:          smsOnCheckpoint.value,
         smsOnAnalysis:            smsOnAnalysis.value,
+        telegramEnabled:          telegramEnabled.value,
+        telegramChatId:           telegramChatId.value,
+        telegramOnCheckpoint:     telegramOnCheckpoint.value,
+        telegramOnAnalysis:       telegramOnAnalysis.value,
       }),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)

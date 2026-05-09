@@ -31,6 +31,15 @@
                 SMS
             </span>
         </button>
+        <button id="btn-telegram" onclick="switchTab('telegram')"
+                class="tab-btn px-5 py-2 text-sm font-medium rounded-lg transition-all">
+            <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.24 13.5l-2.948-.924c-.64-.203-.654-.64.136-.954l11.5-4.43c.537-.194 1.006.131.966.029z"/>
+                </svg>
+                Telegram
+            </span>
+        </button>
     </div>
 
     {# Email tab #}
@@ -60,6 +69,16 @@
             testUrl:          path('settings_sms_test')
         }|json_encode }}"></div>
     </div>
+
+    {# Telegram tab #}
+    <div id="panel-telegram" class="hidden bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div data-vue-component="TelegramSettings" data-props="{{ {
+            enabled:          telegram.isEnabled(),
+            hasExistingToken: telegram.getBotToken() is not null,
+            saveUrl:          path('settings_telegram_save'),
+            testUrl:          path('settings_telegram_test')
+        }|json_encode }}"></div>
+    </div>
 </div>
 
 <style>
@@ -69,7 +88,7 @@
 
 <script>
 function switchTab(tab) {
-    ['email', 'sms'].forEach(t => {
+    ['email', 'sms', 'telegram'].forEach(t => {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab)
         document.getElementById('btn-' + t).classList.toggle('active', t === tab)
     })
@@ -78,6 +97,6 @@ function switchTab(tab) {
 
 // Activate from URL hash or default to email
 const hash = location.hash.replace('#', '')
-switchTab(['email', 'sms'].includes(hash) ? hash : 'email')
+switchTab(['email', 'sms', 'telegram'].includes(hash) ? hash : 'email')
 </script>
 {% endblock %}
