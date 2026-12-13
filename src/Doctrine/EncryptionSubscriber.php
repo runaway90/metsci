@@ -10,6 +10,7 @@ use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping as ORM;
 
 #[AsDoctrineListener(Events::postLoad)]
 #[AsDoctrineListener(Events::prePersist)]
@@ -19,8 +20,6 @@ use Doctrine\ORM\Events;
 final class EncryptionSubscriber
 {
     private string $key;
-
-    // Reflection accessor for UoW private $originalEntityData
     private static ?\ReflectionProperty $originalDataRef = null;
 
     public function __construct(string $appSecret)
@@ -31,26 +30,26 @@ final class EncryptionSubscriber
     public function postLoad(PostLoadEventArgs $args): void
     {
         $entity = $args->getObject();
-        $props  = $this->getEncryptedProperties($entity);
-        if (!$props) {
+        $fields = $this->findEncryptedFields($entity);
+        if (!$fields) {
             return;
         }
 
-        $uow = $args->getObjectManager()->getUnitOfWork();
-        $oid = spl_object_id($entity);
-        $ref = $this->originalDataRef($uow);
+        $uow          = $args->getObjectManager()->getUnitOfWork();
+        $oid          = spl_object_id($entity);
+        $ref          = $this->originalDataRef($uow);
         $originalData = $ref->getValue($uow);
 
-        foreach ($props as $prop) {
-            $value = $prop->getValue($entity);
+        foreach ($fields as [$target, $prop, $uowKey]) {
+            $value = $prop->getValue($target);
             if ($value === null) {
                 continue;
             }
             $decrypted = $this->decrypt($value);
-            $prop->setValue($entity, $decrypted);
-            // Sync UoW snapshot so Doctrine doesn't treat decryption as a pending change
-            if (isset($originalData[$oid][$prop->getName()])) {
-                $originalData[$oid][$prop->getName()] = $decrypted;
+            $prop->setValue($target, $decrypted);
+            // Sync UoW snapshot to avoid phantom updates
+            if (isset($originalData[$oid][$uowKey])) {
+                $originalData[$oid][$uowKey] = $decrypted;
             }
         }
 
@@ -59,20 +58,20 @@ final class EncryptionSubscriber
 
     public function prePersist(PrePersistEventArgs $args): void
     {
-        foreach ($this->getEncryptedProperties($args->getObject()) as $prop) {
-            $value = $prop->getValue($args->getObject());
+        foreach ($this->findEncryptedFields($args->getObject()) as [$target, $prop]) {
+            $value = $prop->getValue($target);
             if ($value !== null) {
-                $prop->setValue($args->getObject(), $this->encrypt($value));
+                $prop->setValue($target, $this->encrypt($value));
             }
         }
     }
 
     public function postPersist(PostPersistEventArgs $args): void
     {
-        foreach ($this->getEncryptedProperties($args->getObject()) as $prop) {
-            $value = $prop->getValue($args->getObject());
+        foreach ($this->findEncryptedFields($args->getObject()) as [$target, $prop]) {
+            $value = $prop->getValue($target);
             if ($value !== null) {
-                $prop->setValue($args->getObject(), $this->decrypt($value));
+                $prop->setValue($target, $this->decrypt($value));
             }
         }
     }
@@ -80,42 +79,80 @@ final class EncryptionSubscriber
     public function preUpdate(PreUpdateEventArgs $args): void
     {
         $entity = $args->getObject();
-        foreach ($this->getEncryptedProperties($entity) as $prop) {
-            $fieldName = $prop->getName();
-            if (!$args->hasChangedField($fieldName)) {
+        foreach ($this->findEncryptedFields($entity) as [$target, $prop, $uowKey]) {
+            $isDirect = $target === $entity;
+
+            if ($isDirect) {
+                if (!$args->hasChangedField($prop->getName())) {
+                    continue;
+                }
+                $value = $args->getNewValue($prop->getName());
+            } else {
+                // Embeddable field: Doctrine tracks changes via the embeddable object path
+                $value = $prop->getValue($target);
+                // Skip if already encrypted (no actual change)
+                if ($value !== null && str_starts_with($value, 'enc:')) {
+                    continue;
+                }
+            }
+
+            if ($value === null) {
                 continue;
             }
-            $newValue = $args->getNewValue($fieldName);
-            if ($newValue === null) {
-                continue;
+
+            $encrypted = $this->encrypt($value);
+            $prop->setValue($target, $encrypted);
+
+            if ($isDirect) {
+                $args->setNewValue($prop->getName(), $encrypted);
             }
-            $encrypted = $this->encrypt($newValue);
-            $prop->setValue($entity, $encrypted);
-            $args->setNewValue($fieldName, $encrypted);
         }
     }
 
     public function postUpdate(PostUpdateEventArgs $args): void
     {
-        foreach ($this->getEncryptedProperties($args->getObject()) as $prop) {
-            $value = $prop->getValue($args->getObject());
+        foreach ($this->findEncryptedFields($args->getObject()) as [$target, $prop]) {
+            $value = $prop->getValue($target);
             if ($value !== null) {
-                $prop->setValue($args->getObject(), $this->decrypt($value));
+                $prop->setValue($target, $this->decrypt($value));
             }
         }
     }
 
-    /** @return \ReflectionProperty[] */
-    private function getEncryptedProperties(object $entity): array
+    /**
+     * Returns tuples of [target object, ReflectionProperty, UoW key].
+     * Scans the entity and all its #[ORM\Embedded] sub-objects.
+     *
+     * @return array<array{0: object, 1: \ReflectionProperty, 2: string}>
+     */
+    private function findEncryptedFields(object $entity): array
     {
-        $props = [];
+        $results = [];
+
         foreach ((new \ReflectionClass($entity))->getProperties() as $prop) {
+            $prop->setAccessible(true);
+
             if ($prop->getAttributes(Encrypted::class)) {
-                $prop->setAccessible(true);
-                $props[] = $prop;
+                $results[] = [$entity, $prop, $prop->getName()];
+                continue;
+            }
+
+            if ($prop->getAttributes(ORM\Embedded::class)) {
+                $embeddable = $prop->getValue($entity);
+                if ($embeddable === null) {
+                    continue;
+                }
+                foreach ((new \ReflectionClass($embeddable))->getProperties() as $embProp) {
+                    $embProp->setAccessible(true);
+                    if ($embProp->getAttributes(Encrypted::class)) {
+                        // UoW key for embeddable fields uses dot notation: "jira.apiToken"
+                        $results[] = [$embeddable, $embProp, $prop->getName() . '.' . $embProp->getName()];
+                    }
+                }
             }
         }
-        return $props;
+
+        return $results;
     }
 
     private function originalDataRef(object $uow): \ReflectionProperty
@@ -141,7 +178,7 @@ final class EncryptionSubscriber
     private function decrypt(string $value): string
     {
         if (!str_starts_with($value, 'enc:')) {
-            return $value; // Legacy plaintext — returned as-is
+            return $value;
         }
         $data = base64_decode(substr($value, 4));
         if (strlen($data) < 17) {

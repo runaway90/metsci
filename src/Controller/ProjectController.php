@@ -133,46 +133,46 @@ class ProjectController extends AbstractController
         $d = json_decode($request->getContent(), true);
 
         if (array_key_exists('notifyEnabled', $d)) {
-            $project->setNotifyEnabled((bool) $d['notifyEnabled']);
-            $project->setNotifyEmails($d['notifyEmails'] ?? []);
-            $project->setNotifyOnCheckpoint((bool) ($d['notifyOnCheckpoint'] ?? true));
-            $project->setNotifyOnAnalysis((bool) ($d['notifyOnAnalysis'] ?? true));
-            $project->setNotifySubjectPrefix($d['notifySubjectPrefix'] ?: '[MetSci]');
-            $project->setNotifyCustomMessage($d['notifyCustomMessage'] ?: null);
-            $project->setNotifyCustomFooter($d['notifyCustomFooter'] ?: null);
-            $project->setNotifyIncludeProjectInfo((bool) ($d['notifyIncludeProjectInfo'] ?? true));
-            $project->setNotifyIncludeManagerInfo((bool) ($d['notifyIncludeManagerInfo'] ?? true));
+            $project->getEmail()->setEnabled((bool) $d['notifyEnabled']);
+            $project->getEmail()->setEmails($d['notifyEmails'] ?? []);
+            $project->getEmail()->setOnCheckpoint((bool) ($d['notifyOnCheckpoint'] ?? true));
+            $project->getEmail()->setOnAnalysis((bool) ($d['notifyOnAnalysis'] ?? true));
+            $project->getEmail()->setSubjectPrefix($d['notifySubjectPrefix'] ?: '[MetSci]');
+            $project->getEmail()->setCustomMessage($d['notifyCustomMessage'] ?: null);
+            $project->getEmail()->setCustomFooter($d['notifyCustomFooter'] ?: null);
+            $project->getEmail()->setIncludeProjectInfo((bool) ($d['notifyIncludeProjectInfo'] ?? true));
+            $project->getEmail()->setIncludeManagerInfo((bool) ($d['notifyIncludeManagerInfo'] ?? true));
         }
 
         if (array_key_exists('jiraEnabled', $d)) {
-            $project->setJiraEnabled((bool) $d['jiraEnabled']);
-            $project->setJiraUrl($d['jiraUrl'] ?: null);
-            $project->setJiraProjectKey($d['jiraProjectKey'] ?: null);
-            $project->setJiraUserEmail($d['jiraUserEmail'] ?: null);
+            $project->getJira()->setEnabled((bool) $d['jiraEnabled']);
+            $project->getJira()->setUrl($d['jiraUrl'] ?: null);
+            $project->getJira()->setProjectKey($d['jiraProjectKey'] ?: null);
+            $project->getJira()->setUserEmail($d['jiraUserEmail'] ?: null);
             if (!empty($d['jiraApiToken'])) {
-                $project->setJiraApiToken($d['jiraApiToken']);
+                $project->getJira()->setApiToken($d['jiraApiToken']);
             }
         }
 
         if (array_key_exists('smsEnabled', $d)) {
-            $project->setSmsEnabled((bool) $d['smsEnabled']);
-            $project->setSmsPhones($d['smsPhones'] ?? []);
-            $project->setSmsOnCheckpoint((bool) ($d['smsOnCheckpoint'] ?? true));
-            $project->setSmsOnAnalysis((bool) ($d['smsOnAnalysis'] ?? true));
+            $project->getSms()->setEnabled((bool) $d['smsEnabled']);
+            $project->getSms()->setPhones($d['smsPhones'] ?? []);
+            $project->getSms()->setOnCheckpoint((bool) ($d['smsOnCheckpoint'] ?? true));
+            $project->getSms()->setOnAnalysis((bool) ($d['smsOnAnalysis'] ?? true));
         }
 
         if (array_key_exists('teamsEnabled', $d)) {
-            $project->setTeamsEnabled((bool) $d['teamsEnabled']);
-            $project->setTeamsWebhookUrl($d['teamsWebhookUrl'] ?: null);
-            $project->setTeamsNotifyOnCheckpoint((bool) ($d['teamsNotifyOnCheckpoint'] ?? true));
-            $project->setTeamsNotifyOnAnalysis((bool) ($d['teamsNotifyOnAnalysis'] ?? true));
+            $project->getTeams()->setEnabled((bool) $d['teamsEnabled']);
+            $project->getTeams()->setWebhookUrl($d['teamsWebhookUrl'] ?: null);
+            $project->getTeams()->setNotifyOnCheckpoint((bool) ($d['teamsNotifyOnCheckpoint'] ?? true));
+            $project->getTeams()->setNotifyOnAnalysis((bool) ($d['teamsNotifyOnAnalysis'] ?? true));
         }
 
         if (array_key_exists('telegramEnabled', $d)) {
-            $project->setTelegramEnabled((bool) $d['telegramEnabled']);
-            $project->setTelegramChatId($d['telegramChatId'] ?: null);
-            $project->setTelegramOnCheckpoint((bool) ($d['telegramOnCheckpoint'] ?? true));
-            $project->setTelegramOnAnalysis((bool) ($d['telegramOnAnalysis'] ?? true));
+            $project->getTelegram()->setEnabled((bool) $d['telegramEnabled']);
+            $project->getTelegram()->setChatId($d['telegramChatId'] ?: null);
+            $project->getTelegram()->setOnCheckpoint((bool) ($d['telegramOnCheckpoint'] ?? true));
+            $project->getTelegram()->setOnAnalysis((bool) ($d['telegramOnAnalysis'] ?? true));
         }
 
         if (array_key_exists('facebookEnabled', $d)) {
@@ -195,10 +195,10 @@ class ProjectController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $project);
         $d = json_decode($request->getContent(), true);
 
-        $url      = rtrim($d['jiraUrl'] ?? $project->getJiraUrl() ?? '', '/');
-        $email    = $d['jiraUserEmail'] ?? $project->getJiraUserEmail() ?? '';
-        $token    = $d['jiraApiToken'] ?? $project->getJiraApiToken() ?? '';
-        $projKey  = $d['jiraProjectKey'] ?? $project->getJiraProjectKey() ?? '';
+        $url      = rtrim($d['jiraUrl'] ?? $project->getJira()->getUrl() ?? '', '/');
+        $email    = $d['jiraUserEmail'] ?? $project->getJira()->getUserEmail() ?? '';
+        $token    = $d['jiraApiToken'] ?? $project->getJira()->getApiToken() ?? '';
+        $projKey  = $d['jiraProjectKey'] ?? $project->getJira()->getProjectKey() ?? '';
 
         if (!$url || !$email || !$token) {
             return $this->json(['ok' => false, 'message' => 'URL, email and API token are required.'], 400);
@@ -254,7 +254,7 @@ class ProjectController extends AbstractController
     {
         $this->denyAccessUnlessGranted('view', $project);
 
-        if (!$project->isJiraEnabled() || !$project->getJiraUrl() || !$project->getJiraProjectKey()) {
+        if (!$project->getJira()->isEnabled() || !$project->getJira()->getUrl() || !$project->getJira()->getProjectKey()) {
             return $this->json(['ok' => false, 'message' => 'Jira is not configured for this project.'], 400);
         }
 
@@ -267,9 +267,9 @@ class ProjectController extends AbstractController
             return $this->json(['ok' => false, 'message' => 'Title is required.'], 400);
         }
 
-        $jiraUrl = rtrim($project->getJiraUrl(), '/');
-        $email   = $project->getJiraUserEmail();
-        $token   = $project->getJiraApiToken();
+        $jiraUrl = rtrim($project->getJira()->getUrl(), '/');
+        $email   = $project->getJira()->getUserEmail();
+        $token   = $project->getJira()->getApiToken();
 
         $descContent = [];
         if ($body) {
@@ -284,7 +284,7 @@ class ProjectController extends AbstractController
 
         $payload = [
             'fields' => [
-                'project'     => ['key' => $project->getJiraProjectKey()],
+                'project'     => ['key' => $project->getJira()->getProjectKey()],
                 'summary'     => $title,
                 'description' => ['type' => 'doc', 'version' => 1, 'content' => $descContent ?: [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => ' ']]]]],
                 'issuetype'   => ['name' => 'Task'],
@@ -329,7 +329,7 @@ class ProjectController extends AbstractController
     {
         $this->denyAccessUnlessGranted('edit', $project);
         $d   = json_decode($request->getContent(), true);
-        $url = trim($d['teamsWebhookUrl'] ?? $project->getTeamsWebhookUrl() ?? '');
+        $url = trim($d['teamsWebhookUrl'] ?? $project->getTeams()->getWebhookUrl() ?? '');
 
         if (!$url) {
             return $this->json(['ok' => false, 'message' => 'Webhook URL is required.']);

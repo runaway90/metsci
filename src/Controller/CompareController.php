@@ -29,7 +29,7 @@ class CompareController extends AbstractController
         $projectsData = array_map(fn(Project $p) => [
             'id'           => $p->getId(),
             'title'        => $p->getTitle(),
-            'jiraEnabled'  => $p->isJiraEnabled() && $p->getJiraUrl() && $p->getJiraProjectKey(),
+            'jiraEnabled'  => $p->getJira()->isEnabled() && $p->getJira()->getUrl() && $p->getJira()->getProjectKey(),
             'jiraIssueUrl' => $this->generateUrl('project_jira_issue', ['id' => $p->getId()]),
         ], $projects);
 
@@ -232,7 +232,7 @@ class CompareController extends AbstractController
         // Build HTML email body
         $body = $this->buildEmailHtml($project->getTitle(), $from, $to, $metricRows, $analysis);
 
-        $prefix  = $project->getNotifySubjectPrefix() ?: '[MetSci]';
+        $prefix  = $project->getEmail()->getSubjectPrefix() ?: '[MetSci]';
         $subject = "{$prefix} Checkpoint Analysis — {$project->getTitle()}";
 
         try {

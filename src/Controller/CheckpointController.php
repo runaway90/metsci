@@ -49,38 +49,38 @@ class CheckpointController extends AbstractController
             $em->persist($checkpoint);
             $em->flush();
 
-            if ($project->isSmsEnabled() && $project->isSmsOnCheckpoint() && $project->getSmsPhones()) {
+            if ($project->getSms()->isEnabled() && $project->getSms()->isOnCheckpoint() && $project->getSms()->getPhones()) {
                 $smsCfg = $smsRepo->findConfig();
                 if ($smsCfg && $smsCfg->isEnabled() && $smsCfg->getTwilioSid()) {
                     $sms->notifyCheckpointCreated(
                         $project->getTitle(),
                         $checkpoint->getTitle(),
                         $checkpoint->getDate()->format('d M Y'),
-                        $project->getSmsPhones(),
+                        $project->getSms()->getPhones(),
                         $smsCfg
                     );
                 }
             }
 
-            if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnCheckpoint() && $project->getTeamsWebhookUrl()) {
+            if ($project->getTeams()->isEnabled() && $project->getTeams()->isNotifyOnCheckpoint() && $project->getTeams()->getWebhookUrl()) {
                 $url = $this->generateUrl('checkpoint_show', ['id' => $checkpoint->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
                 $teams->notifyCheckpointCreated(
                     $project->getTitle(),
                     $checkpoint->getTitle(),
                     $checkpoint->getDate()->format('d M Y'),
                     $url,
-                    $project->getTeamsWebhookUrl()
+                    $project->getTeams()->getWebhookUrl()
                 );
             }
 
-            if ($project->isTelegramEnabled() && $project->isTelegramOnCheckpoint() && $project->getTelegramChatId()) {
+            if ($project->getTelegram()->isEnabled() && $project->getTelegram()->isOnCheckpoint() && $project->getTelegram()->getChatId()) {
                 $telegramCfg = $telegramRepo->findConfig();
                 if ($telegramCfg && $telegramCfg->isEnabled() && $telegramCfg->getBotToken()) {
                     $telegram->notifyCheckpointCreated(
                         $project->getTitle(),
                         $checkpoint->getTitle(),
                         $checkpoint->getDate()->format('d M Y'),
-                        $project->getTelegramChatId(),
+                        $project->getTelegram()->getChatId(),
                         $telegramCfg
                     );
                 }

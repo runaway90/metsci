@@ -101,13 +101,13 @@ class AnalyzeCheckpointHandler
 
         $project = $checkpoint->getProject();
 
-        if ($project->isSmsEnabled() && $project->isSmsOnAnalysis() && $project->getSmsPhones()) {
+        if ($project->getSms()->isEnabled() && $project->getSms()->isOnAnalysis() && $project->getSms()->getPhones()) {
             $smsCfg = $this->smsRepo->findConfig();
             if ($smsCfg && $smsCfg->isEnabled() && $smsCfg->getTwilioSid()) {
                 $this->sms->notifyAnalysisDone(
                     $project->getTitle(),
                     $checkpoint->getTitle(),
-                    $project->getSmsPhones(),
+                    $project->getSms()->getPhones(),
                     $smsCfg
                 );
             }
@@ -124,17 +124,17 @@ class AnalyzeCheckpointHandler
             }
         }
 
-        if ($project->isTeamsEnabled() && $project->isTeamsNotifyOnAnalysis() && $project->getTeamsWebhookUrl()) {
+        if ($project->getTeams()->isEnabled() && $project->getTeams()->isNotifyOnAnalysis() && $project->getTeams()->getWebhookUrl()) {
             $this->teams->notifyAnalysisDone(
                 $project->getTitle(),
                 $checkpoint->getTitle(),
                 $checkpoint->getDate()->format('d M Y'),
                 $highlights,
-                $project->getTeamsWebhookUrl()
+                $project->getTeams()->getWebhookUrl()
             );
         }
 
-        if ($project->isTelegramEnabled() && $project->isTelegramOnAnalysis() && $project->getTelegramChatId()) {
+        if ($project->getTelegram()->isEnabled() && $project->getTelegram()->isOnAnalysis() && $project->getTelegram()->getChatId()) {
             $telegramCfg = $this->telegramRepo->findConfig();
             if ($telegramCfg && $telegramCfg->isEnabled() && $telegramCfg->getBotToken()) {
                 $this->telegram->notifyAnalysisDone(
@@ -142,7 +142,7 @@ class AnalyzeCheckpointHandler
                     $checkpoint->getTitle(),
                     $checkpoint->getDate()->format('d M Y'),
                     $highlights,
-                    $project->getTelegramChatId(),
+                    $project->getTelegram()->getChatId(),
                     $telegramCfg
                 );
             }
