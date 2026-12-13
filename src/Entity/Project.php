@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Attribute\Encrypted;
 use App\Repository\ProjectRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -109,7 +110,8 @@ class Project
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $jiraUserEmail = null;
 
-    #[ORM\Column(length: 512, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Encrypted]
     private ?string $jiraApiToken = null;
 
     // SMS notifications
@@ -129,7 +131,8 @@ class Project
     #[ORM\Column]
     private bool $teamsEnabled = false;
 
-    #[ORM\Column(length: 512, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Encrypted]
     private ?string $teamsWebhookUrl = null;
 
     #[ORM\Column]

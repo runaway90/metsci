@@ -151,8 +151,8 @@ class PublisherController extends AbstractController
 
         try {
             return $this->json($claude->generateScienceArticle($project));
-        } catch (\Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 500);
+        } catch (\Throwable) {
+            return $this->json(['error' => 'Failed to generate article. Check AI integration settings.'], 500);
         }
     }
 
@@ -174,8 +174,8 @@ class PublisherController extends AbstractController
         try {
             $content = $claude->generateSocialPost($project, $checkpoint);
             return $this->json(['content' => $content]);
-        } catch (\Throwable $e) {
-            return $this->json(['error' => $e->getMessage()], 500);
+        } catch (\Throwable) {
+            return $this->json(['error' => 'Failed to generate post. Check AI integration settings.'], 500);
         }
     }
 

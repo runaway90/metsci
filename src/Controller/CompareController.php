@@ -195,8 +195,8 @@ class CompareController extends AbstractController
                 $deltas
             );
             return $this->json(['ok' => true, 'result' => $result]);
-        } catch (\Throwable $e) {
-            return $this->json(['ok' => false, 'error' => $e->getMessage()], 500);
+        } catch (\Throwable) {
+            return $this->json(['ok' => false, 'error' => 'Analysis failed. Check AI integration settings.'], 500);
         }
     }
 
@@ -250,8 +250,8 @@ class CompareController extends AbstractController
 
             $mailer->send($email);
             return $this->json(['ok' => true, 'message' => "Sent to {$recipient}."]);
-        } catch (\Throwable $e) {
-            return $this->json(['ok' => false, 'message' => 'Send failed: ' . $e->getMessage()]);
+        } catch (\Throwable) {
+            return $this->json(['ok' => false, 'message' => 'Failed to send email. Check SMTP settings.']);
         }
     }
 

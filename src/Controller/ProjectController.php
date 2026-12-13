@@ -46,10 +46,16 @@ class ProjectController extends AbstractController
             $project->setManager($this->getUser());
 
             if ($startDate = $request->request->get('start_date')) {
-                $project->setStartDate(new \DateTimeImmutable($startDate));
+                $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $startDate);
+                if ($parsed) {
+                    $project->setStartDate($parsed);
+                }
             }
             if ($endDate = $request->request->get('end_date')) {
-                $project->setEndDate(new \DateTimeImmutable($endDate));
+                $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $endDate);
+                if ($parsed) {
+                    $project->setEndDate($parsed);
+                }
             }
 
             $em->persist($project);
@@ -85,10 +91,16 @@ class ProjectController extends AbstractController
             $project->setCharter($request->request->get('charter'));
 
             if ($startDate = $request->request->get('start_date')) {
-                $project->setStartDate(new \DateTimeImmutable($startDate));
+                $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $startDate);
+                if ($parsed) {
+                    $project->setStartDate($parsed);
+                }
             }
             if ($endDate = $request->request->get('end_date')) {
-                $project->setEndDate(new \DateTimeImmutable($endDate));
+                $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $endDate);
+                if ($parsed) {
+                    $project->setEndDate($parsed);
+                }
             }
 
             $em->flush();

@@ -13,3 +13,10 @@
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
+
+# IDE
+/.idea/
+
+# Frontend build output
+/public/build/
+

@@ -38,7 +38,13 @@ class CheckpointController extends AbstractController
             $checkpoint->setProject($project);
             $checkpoint->setTitle($request->request->get('title'));
             $checkpoint->setNotes($request->request->get('notes'));
-            $checkpoint->setDate(new \DateTimeImmutable($request->request->get('date', 'today')));
+            $dateStr = $request->request->get('date', '');
+            $date    = $dateStr ? \DateTimeImmutable::createFromFormat('Y-m-d', $dateStr) : false;
+            if (!$date) {
+                $this->addFlash('error', 'Invalid date. Use YYYY-MM-DD format.');
+                return $this->render('checkpoint/new.html.twig', ['project' => $project]);
+            }
+            $checkpoint->setDate($date);
 
             $em->persist($checkpoint);
             $em->flush();
