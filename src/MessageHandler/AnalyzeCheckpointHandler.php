@@ -5,18 +5,8 @@ namespace App\MessageHandler;
 use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
-use App\Repository\FacebookConfigRepository;
-use App\Repository\InstagramConfigRepository;
-use App\Repository\LinkedInConfigRepository;
-use App\Repository\SmsConfigRepository;
-use App\Repository\TelegramConfigRepository;
 use App\Service\ClaudeAnalysisService;
-use App\Service\FacebookService;
-use App\Service\InstagramService;
-use App\Service\LinkedInService;
-use App\Service\SmsNotificationService;
-use App\Service\TeamsNotificationService;
-use App\Service\TelegramNotificationService;
+use App\Service\NotificationDispatcher;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -26,17 +16,7 @@ class AnalyzeCheckpointHandler
     public function __construct(
         private EntityManagerInterface $em,
         private ClaudeAnalysisService $claude,
-        private TeamsNotificationService $teams,
-        private SmsNotificationService $sms,
-        private SmsConfigRepository $smsRepo,
-        private TelegramNotificationService $telegram,
-        private TelegramConfigRepository $telegramRepo,
-        private FacebookService $facebook,
-        private FacebookConfigRepository $facebookRepo,
-        private InstagramService $instagram,
-        private InstagramConfigRepository $instagramRepo,
-        private LinkedInService $linkedin,
-        private LinkedInConfigRepository $linkedinRepo,
+        private NotificationDispatcher $dispatcher,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -99,21 +79,6 @@ class AnalyzeCheckpointHandler
         $checkpoint->setStatus('done');
         $this->em->flush();
 
-        $project = $checkpoint->getProject();
-
-        if ($project->getSms()->isEnabled() && $project->getSms()->isOnAnalysis() && $project->getSms()->getPhones()) {
-            $smsCfg = $this->smsRepo->findConfig();
-            if ($smsCfg && $smsCfg->isEnabled() && $smsCfg->getTwilioSid()) {
-                $this->sms->notifyAnalysisDone(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $project->getSms()->getPhones(),
-                    $smsCfg
-                );
-            }
-        }
-
-        // Collect highlights for rich notifications
         $highlights = [];
         foreach ($checkpoint->getAnalyses() as $a) {
             if ($a->getStatus() === AiAnalysis::STATUS_DONE && $a->getResult()) {
@@ -124,67 +89,6 @@ class AnalyzeCheckpointHandler
             }
         }
 
-        if ($project->getTeams()->isEnabled() && $project->getTeams()->isNotifyOnAnalysis() && $project->getTeams()->getWebhookUrl()) {
-            $this->teams->notifyAnalysisDone(
-                $project->getTitle(),
-                $checkpoint->getTitle(),
-                $checkpoint->getDate()->format('d M Y'),
-                $highlights,
-                $project->getTeams()->getWebhookUrl()
-            );
-        }
-
-        if ($project->getTelegram()->isEnabled() && $project->getTelegram()->isOnAnalysis() && $project->getTelegram()->getChatId()) {
-            $telegramCfg = $this->telegramRepo->findConfig();
-            if ($telegramCfg && $telegramCfg->isEnabled() && $telegramCfg->getBotToken()) {
-                $this->telegram->notifyAnalysisDone(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $highlights,
-                    $project->getTelegram()->getChatId(),
-                    $telegramCfg
-                );
-            }
-        }
-
-        if ($project->isFacebookEnabled()) {
-            $fbCfg = $this->facebookRepo->findConfig();
-            if ($fbCfg && $fbCfg->isEnabled() && $fbCfg->isPostOnAnalysis() && $fbCfg->getPageId()) {
-                $this->facebook->notifyAnalysisDone(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $highlights,
-                    $fbCfg
-                );
-            }
-        }
-
-        if ($project->isInstagramEnabled()) {
-            $igCfg = $this->instagramRepo->findConfig();
-            if ($igCfg && $igCfg->isEnabled() && $igCfg->isPostOnAnalysis() && $igCfg->getIgUserId()) {
-                $this->instagram->notifyAnalysisDone(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $highlights,
-                    $igCfg
-                );
-            }
-        }
-
-        if ($project->isLinkedinEnabled()) {
-            $liCfg = $this->linkedinRepo->findConfig();
-            if ($liCfg && $liCfg->isEnabled() && $liCfg->isPostOnAnalysis() && $liCfg->getOrganizationId()) {
-                $this->linkedin->notifyAnalysisDone(
-                    $project->getTitle(),
-                    $checkpoint->getTitle(),
-                    $checkpoint->getDate()->format('d M Y'),
-                    $highlights,
-                    $liCfg
-                );
-            }
-        }
+        $this->dispatcher->notifyAnalysisDone($checkpoint, $highlights);
     }
 }
