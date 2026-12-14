@@ -2,16 +2,9 @@
 
 namespace App\Service;
 
-use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Entity\ProjectValue;
-use App\Repository\AiIntegrationRepository;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
-
-class ClaudeAnalysisService
-{
-    private const FALLBACK_MODEL = 'claude-sonnet-4-6';
 
     public const DEFAULT_PER_VALUE_PROMPT = <<<'PROMPT'
 You are an expert scientific project analyst. Analyze the following data for a research project.
@@ -117,29 +110,7 @@ Please answer the following five questions. Be specific, concise, and evidence-b
 Respond ONLY with a valid JSON object with exactly these five keys: "contradictions", "scientific_value", "practical_value", "team_collaboration", "pm_satisfaction".
 PROMPT;
 
-    public function __construct(
-        private HttpClientInterface $httpClient,
-        private string $apiKey,
-        private AiIntegrationRepository $integrationRepo,
-    ) {}
-
-    private function resolvedKey(): string
-    {
-        $active = $this->integrationRepo->findActive();
-        if ($active && $active->getProvider() === 'anthropic') {
-            return $active->getApiKey();
-        }
-        return $this->apiKey;
-    }
-
-    private function resolvedModel(): string
-    {
-        $active = $this->integrationRepo->findActive();
-        if ($active && $active->getProvider() === 'anthropic') {
-            return $active->getSelectedModel();
-        }
-        return self::FALLBACK_MODEL;
-    }
+    public function __construct(private AnthropicClient $anthropic) {}
 
     public function analyzeMetric(\App\Entity\Metric $metric): array
     {
@@ -390,185 +361,6 @@ PROMPT;
 
     private function call(string $prompt, int $maxTokens = 1024): array
     {
-        $response = $this->httpClient->request('POST', 'https://api.anthropic.com/v1/messages', [
-            'headers' => [
-                'x-api-key'         => $this->resolvedKey(),
-                'anthropic-version' => '2023-06-01',
-                'content-type'      => 'application/json',
-            ],
-            'json' => [
-                'model'      => $this->resolvedModel(),
-                'max_tokens' => $maxTokens,
-                'messages'   => [
-                    ['role' => 'user', 'content' => $prompt],
-                ],
-            ],
-        ]);
-
-        $data = $response->toArray();
-        $text = $data['content'][0]['text'] ?? '';
-
-        if (preg_match('/\{.*\}/s', $text, $matches)) {
-            $decoded = json_decode($matches[0], true);
-            if (is_array($decoded)) {
-                return $decoded;
-            }
-        }
-
-        throw new \RuntimeException("Claude returned non-JSON response: {$text}");
-    }
-
-    public function generateScienceArticle(Project $project): array
-    {
-        $title      = $project->getTitle();
-        $charter    = $project->getCharter() ?? 'No charter provided.';
-        $history    = $this->buildCheckpointHistoryForArticle($project);
-        $highlights = $this->buildAnalysisHighlights($project);
-
-        $prompt = <<<PROMPT
-You are a scientific writer creating a comprehensive project report article.
-
-## Project: {$title}
-
-## Charter
-{$charter}
-
-## Project History — Checkpoints & Metrics
-{$history}
-
-## AI Analysis Highlights
-{$highlights}
-
-Write a well-structured research article in Markdown format. Use specific numbers and data from the history above. Be factual, professional, and evidence-based.
-
-Include these sections (use ## for headings):
-- Abstract (150–200 words)
-- Introduction
-- Methodology & Approach
-- Results & Key Findings
-- Discussion
-- Conclusion & Next Steps
-
-Respond ONLY with valid JSON containing exactly three keys:
-- "title": a compelling, specific article title (string)
-- "excerpt": 2–3 sentence teaser for listing pages (string)
-- "content": full Markdown article (string, 1500–2500 words)
-PROMPT;
-
-        return $this->call($prompt, 4000);
-    }
-
-    public function generateSocialPost(Project $project, ?\App\Entity\Checkpoint $checkpoint = null): string
-    {
-        if (!$checkpoint) {
-            $checkpoints = $project->getCheckpoints();
-            $checkpoint  = $checkpoints->last() ?: null;
-        }
-
-        $cpBlock = 'No checkpoint data available.';
-        if ($checkpoint) {
-            $lines = [
-                "## Checkpoint: {$checkpoint->getTitle()} ({$checkpoint->getDate()->format('d M Y')})",
-            ];
-            if ($checkpoint->getNotes()) {
-                $lines[] = "Notes: {$checkpoint->getNotes()}";
-            }
-            $lines[] = '';
-            $lines[] = '### Metrics';
-            foreach ($checkpoint->getMetricEntries() as $entry) {
-                $metric  = $entry->getMetric();
-                $val     = $entry->getValue() ?? 'N/A';
-                $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
-                $lines[] = "- {$metric->getName()}: {$val}{$unit}";
-            }
-            foreach ($checkpoint->getAnalyses() as $analysis) {
-                if ($analysis->getStatus() === 'done' && $analysis->getResult()) {
-                    $result = $analysis->getResult();
-                    if ($analysis->getType() === 'cross_cutting' && isset($result['scientific_value'])) {
-                        $lines[] = '';
-                        $lines[] = '### AI Analysis';
-                        $lines[] = $result['scientific_value'];
-                        break;
-                    }
-                }
-            }
-            $cpBlock = implode("\n", $lines);
-        }
-
-        $charter = $project->getCharter() ?? '';
-        if (strlen($charter) > 300) {
-            $charter = substr($charter, 0, 300) . '…';
-        }
-
-        $projectTitle = $project->getTitle();
-        $prompt = <<<PROMPT
-You are a social media manager for a scientific research organization.
-
-## Project: {$projectTitle}
-{$charter}
-
-{$cpBlock}
-
-Write an engaging social media post about this research update. Requirements:
-- Professional yet accessible to a general audience
-- Mention 1–2 specific metrics or numbers
-- 2–3 short paragraphs
-- End with 3–5 relevant hashtags
-- Total length: 400–600 characters
-- Suitable for LinkedIn (and adaptable for Facebook/Instagram)
-
-Respond ONLY with valid JSON: {"content": "the post text"}
-PROMPT;
-
-        $result = $this->call($prompt, 600);
-        return $result['content'] ?? '';
-    }
-
-    private function buildCheckpointHistoryForArticle(Project $project): string
-    {
-        $lines = [];
-
-        foreach ($project->getCheckpoints() as $cp) {
-            $lines[] = "### {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})";
-            if ($cp->getNotes()) {
-                $lines[] = "Notes: {$cp->getNotes()}";
-            }
-            foreach ($cp->getMetricEntries() as $entry) {
-                $metric  = $entry->getMetric();
-                $val     = $entry->getValue() ?? 'N/A';
-                $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
-                $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
-                $lines[] = "- {$metric->getName()}: {$val}{$unit}{$comment}";
-            }
-            $lines[] = '';
-        }
-
-        return implode("\n", $lines) ?: 'No checkpoint data available.';
-    }
-
-    private function buildAnalysisHighlights(Project $project): string
-    {
-        $lines = [];
-
-        foreach ($project->getCheckpoints() as $cp) {
-            foreach ($cp->getAnalyses() as $analysis) {
-                if ($analysis->getStatus() !== 'done' || !$analysis->getResult()) {
-                    continue;
-                }
-                $result  = $analysis->getResult();
-                $cpTitle = $cp->getTitle();
-
-                if ($analysis->getType() === 'cross_cutting') {
-                    foreach (['scientific_value', 'key_trends', 'overall_assessment'] as $key) {
-                        if (!empty($result[$key])) {
-                            $label   = ucwords(str_replace('_', ' ', $key));
-                            $lines[] = "- [{$cpTitle}] {$label}: {$result[$key]}";
-                        }
-                    }
-                }
-            }
-        }
-
-        return implode("\n", $lines) ?: 'No AI analyses available.';
+        return $this->anthropic->call($prompt, $maxTokens);
     }
 }

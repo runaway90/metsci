@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\LinkedInConfig;
 use App\Repository\LinkedInConfigRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LinkedInService
@@ -11,6 +12,7 @@ class LinkedInService
     public function __construct(
         private HttpClientInterface $http,
         private LinkedInConfigRepository $repo,
+        private LoggerInterface $logger,
     ) {}
 
     public function isAvailable(): bool
@@ -23,7 +25,7 @@ class LinkedInService
     {
         $cfg = $this->repo->findConfig();
         if (!$cfg || !$cfg->isEnabled() || !$cfg->getOrganizationId()) return false;
-        return $this->doPost($text, $cfg);
+        return $this->postWithConfig($text, $cfg);
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, bool $projectEnabled): void
@@ -32,7 +34,7 @@ class LinkedInService
         $cfg = $this->repo->findConfig();
         if (!$cfg || !$cfg->isEnabled() || !$cfg->isPostOnCheckpoint() || !$cfg->getOrganizationId()) return;
 
-        $this->doPost(
+        $this->postWithConfig(
             "📊 New project checkpoint added\n\n"
             . "Project: {$projectTitle}\n"
             . "Checkpoint: {$checkpointTitle} — {$date}\n\n"
@@ -54,10 +56,10 @@ class LinkedInService
         }
         $text .= "\n\n#MetSci #AIAnalysis #Innovation";
 
-        $this->doPost($text, $cfg);
+        $this->postWithConfig($text, $cfg);
     }
 
-    private function doPost(string $text, LinkedInConfig $cfg): bool
+    public function postWithConfig(string $text, LinkedInConfig $cfg): bool
     {
         try {
             $response = $this->http->request('POST', 'https://api.linkedin.com/v2/ugcPosts', [
@@ -81,7 +83,8 @@ class LinkedInService
                 'timeout' => 10,
             ]);
             return $response->getStatusCode() === 201;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('LinkedIn post failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

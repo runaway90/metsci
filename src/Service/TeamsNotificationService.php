@@ -2,11 +2,15 @@
 
 namespace App\Service;
 
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TeamsNotificationService
 {
-    public function __construct(private HttpClientInterface $http) {}
+    public function __construct(
+        private HttpClientInterface $http,
+        private LoggerInterface $logger,
+    ) {}
 
     public function send(string $webhookUrl, array $card): bool
     {
@@ -17,7 +21,8 @@ class TeamsNotificationService
             ]);
             $code = $response->getStatusCode();
             return $code >= 200 && $code < 300;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('Teams webhook failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

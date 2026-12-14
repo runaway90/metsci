@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Embeddable\SmsNotificationConfig;
 use App\Entity\SmsConfig;
 use App\Repository\SmsConfigRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class SmsNotificationService
@@ -12,6 +13,7 @@ class SmsNotificationService
     public function __construct(
         private HttpClientInterface $http,
         private SmsConfigRepository $repo,
+        private LoggerInterface $logger,
     ) {}
 
     public function send(string $to, string $body, SmsConfig $cfg): bool
@@ -29,7 +31,8 @@ class SmsNotificationService
                 'timeout' => 10,
             ]);
             return $response->getStatusCode() === 201;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('SMS send failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

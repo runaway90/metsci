@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Embeddable\TelegramNotificationConfig;
 use App\Entity\TelegramConfig;
 use App\Repository\TelegramConfigRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TelegramNotificationService
@@ -12,6 +13,7 @@ class TelegramNotificationService
     public function __construct(
         private HttpClientInterface $http,
         private TelegramConfigRepository $repo,
+        private LoggerInterface $logger,
     ) {}
 
     public function send(string $chatId, string $text, TelegramConfig $cfg): bool
@@ -24,7 +26,8 @@ class TelegramNotificationService
             ]);
             $data = $response->toArray(false);
             return ($data['ok'] ?? false) === true;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('Telegram send failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

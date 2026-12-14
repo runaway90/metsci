@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\InstagramConfig;
 use App\Repository\InstagramConfigRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class InstagramService
@@ -13,6 +14,7 @@ class InstagramService
     public function __construct(
         private HttpClientInterface $http,
         private InstagramConfigRepository $repo,
+        private LoggerInterface $logger,
     ) {}
 
     public function isAvailable(): bool
@@ -25,7 +27,7 @@ class InstagramService
     {
         $cfg = $this->repo->findConfig();
         if (!$cfg || !$cfg->isEnabled() || !$cfg->getIgUserId()) return false;
-        return $this->doPost($caption, $cfg);
+        return $this->postWithConfig($caption, $cfg);
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, bool $projectEnabled): void
@@ -34,7 +36,7 @@ class InstagramService
         $cfg = $this->repo->findConfig();
         if (!$cfg || !$cfg->isEnabled() || !$cfg->isPostOnCheckpoint() || !$cfg->getIgUserId()) return;
 
-        $this->doPost(
+        $this->postWithConfig(
             "📊 New checkpoint added!\n\n"
             . "Project: {$projectTitle}\n"
             . "Checkpoint: {$checkpointTitle}\n"
@@ -58,7 +60,7 @@ class InstagramService
         }
         $caption .= "\n\n#MetSci #AIAnalysis #DataScience";
 
-        $this->doPost($caption, $cfg);
+        $this->postWithConfig($caption, $cfg);
     }
 
     /**
@@ -66,7 +68,7 @@ class InstagramService
      * 1. Create media container
      * 2. Publish container
      */
-    private function doPost(string $caption, InstagramConfig $cfg): bool
+    public function postWithConfig(string $caption, InstagramConfig $cfg): bool
     {
         $igUserId = $cfg->getIgUserId();
         $token    = $cfg->getPageAccessToken();
@@ -93,7 +95,8 @@ class InstagramService
             ]);
             $data = $response->toArray(false);
             return $response->getStatusCode() === 200 && isset($data['id']);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('Instagram post failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

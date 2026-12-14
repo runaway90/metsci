@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\FacebookConfig;
 use App\Repository\FacebookConfigRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class FacebookService
@@ -13,6 +14,7 @@ class FacebookService
     public function __construct(
         private HttpClientInterface $http,
         private FacebookConfigRepository $repo,
+        private LoggerInterface $logger,
     ) {}
 
     public function isAvailable(): bool
@@ -24,10 +26,8 @@ class FacebookService
     public function post(string $message): bool
     {
         $cfg = $this->repo->findConfig();
-        if (!$cfg || !$cfg->isEnabled() || !$cfg->getPageId()) {
-            return false;
-        }
-        return $this->doPost($message, $cfg);
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getPageId()) return false;
+        return $this->postWithConfig($message, $cfg);
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, bool $projectEnabled): void
@@ -36,7 +36,7 @@ class FacebookService
         $cfg = $this->repo->findConfig();
         if (!$cfg || !$cfg->isEnabled() || !$cfg->isPostOnCheckpoint() || !$cfg->getPageId()) return;
 
-        $this->doPost(
+        $this->postWithConfig(
             "📊 New checkpoint added to \"{$projectTitle}\"\n"
             . "Checkpoint: {$checkpointTitle} — {$date}\n\n"
             . "#MetSci #ProjectManagement",
@@ -57,10 +57,10 @@ class FacebookService
         }
         $message .= "\n\n#MetSci #AIAnalysis";
 
-        $this->doPost($message, $cfg);
+        $this->postWithConfig($message, $cfg);
     }
 
-    private function doPost(string $message, FacebookConfig $cfg): bool
+    public function postWithConfig(string $message, FacebookConfig $cfg): bool
     {
         try {
             $response = $this->http->request('POST', "https://graph.facebook.com/" . self::API_VERSION . "/{$cfg->getPageId()}/feed", [
@@ -71,7 +71,8 @@ class FacebookService
             if ($response->getStatusCode() !== 200) return false;
             $data = $response->toArray(false);
             return isset($data['id']);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger->warning('Facebook post failed: ' . $e->getMessage(), ['exception' => $e]);
             return false;
         }
     }

@@ -27,4 +27,19 @@ class ProjectRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /** Same as findByUser but eager-loads checkpoints to avoid N+1 when iterating them. */
+    public function findByUserWithCheckpoints(User $user): array
+    {
+        return $this->getEntityManager()->createQuery(
+            'SELECT p, c
+             FROM App\Entity\Project p
+             LEFT JOIN p.checkpoints c
+             WHERE p.manager = :user OR EXISTS (
+                 SELECT 1 FROM App\Entity\ProjectMember m
+                 WHERE m.project = p AND m.user = :user
+             )
+             ORDER BY p.createdAt DESC, c.date DESC'
+        )->setParameter('user', $user)->getResult();
+    }
 }

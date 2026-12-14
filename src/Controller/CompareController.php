@@ -16,6 +16,7 @@ use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/compare', name: 'compare_')]
@@ -140,8 +141,14 @@ class CompareController extends AbstractController
         Request $request,
         ProjectRepository $projectRepo,
         CheckpointRepository $cpRepo,
-        ClaudeAnalysisService $claude
+        ClaudeAnalysisService $claude,
+        RateLimiterFactory $aiCallsLimiter
     ): JsonResponse {
+        $limiter = $aiCallsLimiter->create($this->getUser()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            return $this->json(['error' => 'Too many requests. Please wait before running another analysis.'], 429);
+        }
+
         $d         = json_decode($request->getContent(), true);
         $project   = $projectRepo->find((int) ($d['projectId'] ?? 0));
         if (!$project) return $this->json(['error' => 'Project not found'], 404);

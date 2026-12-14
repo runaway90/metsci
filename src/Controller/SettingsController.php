@@ -268,7 +268,7 @@ class SettingsController extends AbstractController
         $testCfg->setPageId($pageId);
         $testCfg->setPageAccessToken($token);
 
-        $ok = $facebook->post('MetSci: test post — Facebook integration is working. 🚀', $testCfg);
+        $ok = $facebook->postWithConfig('MetSci: test post — Facebook integration is working. 🚀', $testCfg);
 
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test post published to page {$pageId}."]
@@ -322,7 +322,7 @@ class SettingsController extends AbstractController
         $testCfg->setPageAccessToken($token);
         $testCfg->setDefaultImageUrl($defaultImage);
 
-        $ok = $instagram->post('MetSci: test post — Instagram integration is working. 🚀 #MetSci', $testCfg);
+        $ok = $instagram->postWithConfig('MetSci: test post — Instagram integration is working. 🚀 #MetSci', $testCfg);
 
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test post published to Instagram account {$igUserId}."]
@@ -370,7 +370,7 @@ class SettingsController extends AbstractController
         $testCfg->setOrganizationId($orgId);
         $testCfg->setAccessToken($token);
 
-        $ok = $linkedin->post('MetSci: test post — LinkedIn integration is working. 🚀 #MetSci', $testCfg);
+        $ok = $linkedin->postWithConfig('MetSci: test post — LinkedIn integration is working. 🚀 #MetSci', $testCfg);
 
         return $this->json($ok
             ? ['ok' => true,  'message' => "Test post published to organization {$orgId}."]

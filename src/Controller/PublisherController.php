@@ -9,8 +9,9 @@ use App\Entity\SocialPost;
 use App\Repository\ArticleRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\SocialPostRepository;
-use App\Service\ClaudeAnalysisService;
 use App\Service\FacebookService;
+use App\Service\PublisherAiService;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use App\Service\InstagramService;
 use App\Service\LinkedInService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -138,8 +139,13 @@ class PublisherController extends AbstractController
     // ── AI Drafting (AJAX) ────────────────────────────────────────────────────
 
     #[Route('/ai/article/{projectId}', name: 'ai_article', methods: ['POST'])]
-    public function aiDraftArticle(int $projectId, EntityManagerInterface $em, ClaudeAnalysisService $claude): JsonResponse
+    public function aiDraftArticle(int $projectId, EntityManagerInterface $em, PublisherAiService $publisher, RateLimiterFactory $aiCallsLimiter): JsonResponse
     {
+        $limiter = $aiCallsLimiter->create($this->getUser()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            return $this->json(['error' => 'Too many requests. Please wait before generating another article.'], 429);
+        }
+
         $project = $em->find(Project::class, $projectId);
         if (!$project) {
             return $this->json(['error' => 'Project not found'], 404);
@@ -147,15 +153,20 @@ class PublisherController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $project);
 
         try {
-            return $this->json($claude->generateScienceArticle($project));
+            return $this->json($publisher->generateScienceArticle($project));
         } catch (\Throwable) {
             return $this->json(['error' => 'Failed to generate article. Check AI integration settings.'], 500);
         }
     }
 
     #[Route('/ai/social/{projectId}', name: 'ai_social', methods: ['POST'])]
-    public function aiDraftSocialPost(int $projectId, Request $request, EntityManagerInterface $em, ClaudeAnalysisService $claude): JsonResponse
+    public function aiDraftSocialPost(int $projectId, Request $request, EntityManagerInterface $em, PublisherAiService $publisher, RateLimiterFactory $aiCallsLimiter): JsonResponse
     {
+        $limiter = $aiCallsLimiter->create($this->getUser()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            return $this->json(['error' => 'Too many requests. Please wait before generating another post.'], 429);
+        }
+
         $project = $em->find(Project::class, $projectId);
         if (!$project) {
             return $this->json(['error' => 'Project not found'], 404);
@@ -169,7 +180,7 @@ class PublisherController extends AbstractController
         }
 
         try {
-            $content = $claude->generateSocialPost($project, $checkpoint);
+            $content = $publisher->generateSocialPost($project, $checkpoint);
             return $this->json(['content' => $content]);
         } catch (\Throwable) {
             return $this->json(['error' => 'Failed to generate post. Check AI integration settings.'], 500);
@@ -187,7 +198,7 @@ class PublisherController extends AbstractController
         InstagramService $ig,
         LinkedInService $li
     ): Response {
-        $projects = $projectRepo->findByUser($this->getUser());
+        $projects = $projectRepo->findByUserWithCheckpoints($this->getUser());
 
         if ($request->isMethod('POST')) {
             $project = $em->find(Project::class, (int) $request->request->get('project'));
@@ -257,7 +268,7 @@ class PublisherController extends AbstractController
             return $this->redirectToRoute('publisher_social_show', ['id' => $post->getId()]);
         }
 
-        $projects = $projectRepo->findByUser($this->getUser());
+        $projects = $projectRepo->findByUserWithCheckpoints($this->getUser());
 
         return $this->render('publisher/social_edit.html.twig', [
             'post'                 => $post,
