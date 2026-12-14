@@ -145,6 +145,23 @@
                         </div>
                     {% endfor %}
                 </div>
+                {% set totalPages = (totalArticles / perPage)|round(0, 'ceil') %}
+                {% if totalPages > 1 %}
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-100">
+                        <span class="text-xs text-slate-400">{{ totalArticles }} article{{ totalArticles != 1 ? 's' }}</span>
+                        <div class="flex items-center gap-1">
+                            {% if page > 1 %}
+                                <a href="{{ path('publisher_index', {tab: 'articles', page: page - 1}|merge(selectedProject ? {project: selectedProject.id} : {})) }}"
+                                   class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">← Prev</a>
+                            {% endif %}
+                            <span class="px-3 py-1.5 text-xs text-slate-500">{{ page }} / {{ totalPages }}</span>
+                            {% if page < totalPages %}
+                                <a href="{{ path('publisher_index', {tab: 'articles', page: page + 1}|merge(selectedProject ? {project: selectedProject.id} : {})) }}"
+                                   class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">Next →</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
             {% endif %}
         {% endif %}
 
@@ -224,6 +241,23 @@
                         </div>
                     {% endfor %}
                 </div>
+                {% set totalPages = (totalPosts / perPage)|round(0, 'ceil') %}
+                {% if totalPages > 1 %}
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-100">
+                        <span class="text-xs text-slate-400">{{ totalPosts }} post{{ totalPosts != 1 ? 's' }}</span>
+                        <div class="flex items-center gap-1">
+                            {% if page > 1 %}
+                                <a href="{{ path('publisher_index', {tab: 'social', page: page - 1}|merge(selectedProject ? {project: selectedProject.id} : {})) }}"
+                                   class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">← Prev</a>
+                            {% endif %}
+                            <span class="px-3 py-1.5 text-xs text-slate-500">{{ page }} / {{ totalPages }}</span>
+                            {% if page < totalPages %}
+                                <a href="{{ path('publisher_index', {tab: 'social', page: page + 1}|merge(selectedProject ? {project: selectedProject.id} : {})) }}"
+                                   class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">Next →</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
             {% endif %}
         {% endif %}
 

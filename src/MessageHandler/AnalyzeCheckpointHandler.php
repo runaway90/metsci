@@ -6,6 +6,7 @@ use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Enum\AiAnalysisStatus;
 use App\Enum\AiAnalysisType;
+use App\Enum\CheckpointStatus;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\CheckpointRepository;
 use App\Service\ClaudeAnalysisService;
@@ -88,7 +89,7 @@ class AnalyzeCheckpointHandler
                 $crossAnalysis->setErrorMessage($e->getMessage());
             }
 
-            $checkpoint->setStatus('done');
+            $checkpoint->setStatus(CheckpointStatus::Done->value);
             $this->em->flush();
 
             $highlights = [];

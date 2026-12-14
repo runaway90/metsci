@@ -8,14 +8,11 @@ use App\Repository\CheckpointRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\SmtpConfigRepository;
 use App\Service\ClaudeAnalysisService;
+use App\Service\SmtpMailer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\Mailer;
-use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -212,12 +209,13 @@ class CompareController extends AbstractController
         Request $request,
         ProjectRepository $projectRepo,
         CheckpointRepository $cpRepo,
-        SmtpConfigRepository $smtpRepo
+        SmtpConfigRepository $smtpRepo,
+        SmtpMailer $mailer
     ): JsonResponse {
         $d = json_decode($request->getContent(), true);
 
         $smtp = $smtpRepo->findConfig();
-        if (!$smtp || !$smtp->isEnabled() || !$smtp->getHost()) {
+        if (!$smtp || !$mailer->isConfigured($smtp)) {
             return $this->json(['ok' => false, 'message' => 'SMTP is not configured. Go to Settings → Notifications.']);
         }
 
@@ -236,26 +234,12 @@ class CompareController extends AbstractController
             return $this->json(['ok' => false, 'message' => 'Invalid recipient email.']);
         }
 
-        // Build HTML email body
-        $body = $this->buildEmailHtml($project->getTitle(), $from, $to, $metricRows, $analysis);
-
+        $body    = $this->buildEmailHtml($project->getTitle(), $from, $to, $metricRows, $analysis);
         $prefix  = $project->getEmail()->getSubjectPrefix() ?: '[MetSci]';
         $subject = "{$prefix} Checkpoint Analysis — {$project->getTitle()}";
 
         try {
-            $tls = $smtp->getEncryption() !== 'none';
-            $transport = new EsmtpTransport($smtp->getHost(), $smtp->getPort() ?? 587, $tls);
-            if ($smtp->getUsername()) $transport->setUsername($smtp->getUsername());
-            if ($smtp->getPassword()) $transport->setPassword($smtp->getPassword());
-
-            $mailer = new Mailer($transport);
-            $email  = (new Email())
-                ->from(new Address($smtp->getFromEmail() ?? $smtp->getUsername(), $smtp->getFromName() ?? 'MetSci'))
-                ->to($recipient)
-                ->subject($subject)
-                ->html($body);
-
-            $mailer->send($email);
+            $mailer->send($smtp, $recipient, $subject, $body);
             return $this->json(['ok' => true, 'message' => "Sent to {$recipient}."]);
         } catch (\Throwable) {
             return $this->json(['ok' => false, 'message' => 'Failed to send email. Check SMTP settings.']);

@@ -11,9 +11,6 @@ use Doctrine\DBAL\Types\Types;
 #[ORM\HasLifecycleCallbacks]
 class Article
 {
-    public const STATUS_DRAFT     = 'draft';
-    public const STATUS_PUBLISHED = 'published';
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -29,7 +26,7 @@ class Article
     private string $content = '';
 
     #[ORM\Column(length: 20)]
-    private string $status = self::STATUS_DRAFT;
+    private string $status = 'draft';
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -72,8 +69,8 @@ class Article
 
     public function getStatus(): string { return $this->status; }
     public function setStatus(string $v): static { $this->status = $v; return $this; }
-    public function isDraft(): bool { return $this->status === self::STATUS_DRAFT; }
-    public function isPublished(): bool { return $this->status === self::STATUS_PUBLISHED; }
+    public function isDraft(): bool { return $this->status === 'draft'; }
+    public function isPublished(): bool { return $this->status === 'published'; }
 
     public function getProject(): Project { return $this->project; }
     public function setProject(Project $v): static { $this->project = $v; return $this; }

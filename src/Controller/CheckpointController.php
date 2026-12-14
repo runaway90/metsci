@@ -23,10 +23,16 @@ class CheckpointController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $project);
 
         if ($request->isMethod('POST')) {
+            $title = mb_strimwidth(trim($request->request->get('title', '')), 0, 254, '…');
+            if (!$title) {
+                $this->addFlash('error', 'Title is required.');
+                return $this->render('checkpoint/new.html.twig', ['project' => $project]);
+            }
+
             $checkpoint = new Checkpoint();
             $checkpoint->setProject($project);
-            $checkpoint->setTitle($request->request->get('title'));
-            $checkpoint->setNotes($request->request->get('notes'));
+            $checkpoint->setTitle($title);
+            $checkpoint->setNotes(mb_strimwidth(trim($request->request->get('notes', '')), 0, 5000, '…') ?: null);
             $dateStr = $request->request->get('date', '');
             $date    = $dateStr ? \DateTimeImmutable::createFromFormat('Y-m-d', $dateStr) : false;
             if (!$date) {

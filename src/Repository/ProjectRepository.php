@@ -28,6 +28,24 @@ class ProjectRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** Eager-loads checkpoints + metricEntries + metrics for dashboard charts. */
+    public function findByUserWithMetricData(User $user): array
+    {
+        return $this->getEntityManager()->createQuery(
+            'SELECT p, pv, mt, c, me
+             FROM App\Entity\Project p
+             LEFT JOIN p.values pv
+             LEFT JOIN pv.metrics mt
+             LEFT JOIN p.checkpoints c
+             LEFT JOIN c.metricEntries me
+             WHERE p.manager = :user OR EXISTS (
+                 SELECT 1 FROM App\Entity\ProjectMember m
+                 WHERE m.project = p AND m.user = :user
+             )
+             ORDER BY p.createdAt DESC, c.date ASC'
+        )->setParameter('user', $user)->getResult();
+    }
+
     /** Same as findByUser but eager-loads checkpoints to avoid N+1 when iterating them. */
     public function findByUserWithCheckpoints(User $user): array
     {

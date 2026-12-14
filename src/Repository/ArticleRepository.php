@@ -25,23 +25,38 @@ class ArticleRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    /**
-     * Returns articles the given user can access (own projects or member of).
-     * @return Article[]
-     */
-    public function findByUser(\App\Entity\User $user, ?int $projectId = null): array
+    /** @return Article[] */
+    public function findByUser(\App\Entity\User $user, ?int $projectId = null, int $limit = 30, int $offset = 0): array
     {
         $qb = $this->createQueryBuilder('a')
             ->join('a.project', 'p')
             ->leftJoin('p.members', 'm')
             ->where('p.manager = :user OR m.user = :user')
             ->setParameter('user', $user)
-            ->orderBy('a.createdAt', 'DESC');
+            ->orderBy('a.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
 
         if ($projectId) {
             $qb->andWhere('p.id = :pid')->setParameter('pid', $projectId);
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    public function countByUser(\App\Entity\User $user, ?int $projectId = null): int
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->join('a.project', 'p')
+            ->leftJoin('p.members', 'm')
+            ->where('p.manager = :user OR m.user = :user')
+            ->setParameter('user', $user);
+
+        if ($projectId) {
+            $qb->andWhere('p.id = :pid')->setParameter('pid', $projectId);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 }

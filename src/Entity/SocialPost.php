@@ -11,9 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class SocialPost
 {
-    const STATUS_DRAFT     = 'draft';
-    const STATUS_PUBLISHED = 'published';
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -34,7 +31,7 @@ class SocialPost
     private array $platforms = [];
 
     #[ORM\Column(length: 20)]
-    private string $status = self::STATUS_DRAFT;
+    private string $status = 'draft';
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -80,7 +77,7 @@ class SocialPost
     public function getStatus(): string { return $this->status; }
     public function setStatus(string $status): static { $this->status = $status; return $this; }
 
-    public function isPublished(): bool { return $this->status === self::STATUS_PUBLISHED; }
+    public function isPublished(): bool { return $this->status === 'published'; }
 
     public function getSourceCheckpoint(): ?Checkpoint { return $this->sourceCheckpoint; }
     public function setSourceCheckpoint(?Checkpoint $cp): static { $this->sourceCheckpoint = $cp; return $this; }

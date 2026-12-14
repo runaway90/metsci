@@ -52,7 +52,7 @@ class DashboardController extends AbstractController
     public function charts(ProjectRepository $projectRepo): JsonResponse
     {
         $user     = $this->getUser();
-        $projects = $projectRepo->findByUser($user);
+        $projects = $projectRepo->findByUserWithMetricData($user);
 
         // Collect all metric data keyed by metric name
         $byName = [];

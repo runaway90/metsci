@@ -6,6 +6,8 @@ use App\Entity\Article;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Entity\SocialPost;
+use App\Enum\ArticleStatus;
+use App\Enum\SocialPostStatus;
 use App\Repository\ArticleRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\SocialPostRepository;
@@ -26,6 +28,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class PublisherController extends AbstractController
 {
+    private const PER_PAGE = 20;
+
     #[Route('', name: 'index')]
     public function index(
         Request $request,
@@ -35,13 +39,20 @@ class PublisherController extends AbstractController
     ): Response {
         $projectId = $request->query->getInt('project') ?: null;
         $tab       = $request->query->get('tab', 'articles');
+        $page      = max(1, $request->query->getInt('page', 1));
+        $offset    = ($page - 1) * self::PER_PAGE;
+        $user      = $this->getUser();
 
         return $this->render('publisher/index.html.twig', [
-            'articles'        => $articleRepo->findByUser($this->getUser(), $projectId),
-            'socialPosts'     => $socialPostRepo->findByUser($this->getUser(), $projectId),
-            'projects'        => $projectRepo->findByUser($this->getUser()),
+            'articles'        => $articleRepo->findByUser($user, $projectId, self::PER_PAGE, $offset),
+            'totalArticles'   => $articleRepo->countByUser($user, $projectId),
+            'socialPosts'     => $socialPostRepo->findByUser($user, $projectId, self::PER_PAGE, $offset),
+            'totalPosts'      => $socialPostRepo->countByUser($user, $projectId),
+            'projects'        => $projectRepo->findByUser($user),
             'selectedProject' => $projectId ? $projectRepo->find($projectId) : null,
             'tab'             => $tab,
+            'page'            => $page,
+            'perPage'         => self::PER_PAGE,
         ]);
     }
 
@@ -62,9 +73,9 @@ class PublisherController extends AbstractController
             $article = new Article();
             $article->setProject($project);
             $article->setAuthor($this->getUser());
-            $article->setTitle($request->request->get('title', ''));
-            $article->setExcerpt($request->request->get('excerpt') ?: null);
-            $article->setContent($request->request->get('content', ''));
+            $article->setTitle(mb_strimwidth(trim($request->request->get('title', '')), 0, 254, '…'));
+            $article->setExcerpt(mb_strimwidth(trim($request->request->get('excerpt', '') ?: ''), 0, 500, '…') ?: null);
+            $article->setContent(mb_strimwidth($request->request->get('content', ''), 0, 200000, '…'));
             $em->persist($article);
             $em->flush();
 
@@ -96,9 +107,9 @@ class PublisherController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $article->getProject());
 
         if ($request->isMethod('POST')) {
-            $article->setTitle($request->request->get('title', ''));
-            $article->setExcerpt($request->request->get('excerpt') ?: null);
-            $article->setContent($request->request->get('content', ''));
+            $article->setTitle(mb_strimwidth(trim($request->request->get('title', '')), 0, 254, '…'));
+            $article->setExcerpt(mb_strimwidth(trim($request->request->get('excerpt', '') ?: ''), 0, 500, '…') ?: null);
+            $article->setContent(mb_strimwidth($request->request->get('content', ''), 0, 200000, '…'));
             $em->flush();
             $this->addFlash('success', 'Article updated.');
             return $this->redirectToRoute('publisher_show', ['id' => $article->getId()]);
@@ -113,11 +124,11 @@ class PublisherController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $article->getProject());
 
         if ($article->isPublished()) {
-            $article->setStatus(Article::STATUS_DRAFT);
+            $article->setStatus(ArticleStatus::Draft->value);
             $article->setPublishedAt(null);
             $this->addFlash('success', 'Article moved back to draft.');
         } else {
-            $article->setStatus(Article::STATUS_PUBLISHED);
+            $article->setStatus(ArticleStatus::Published->value);
             $article->setPublishedAt(new \DateTimeImmutable());
             $this->addFlash('success', 'Article published.');
         }
@@ -213,7 +224,7 @@ class PublisherController extends AbstractController
             $post = new SocialPost();
             $post->setProject($project);
             $post->setAuthor($this->getUser());
-            $post->setContent($request->request->get('content', ''));
+            $post->setContent(mb_strimwidth($request->request->get('content', ''), 0, 5000, '…'));
             $post->setPlatforms($request->request->all('platforms') ?: []);
             if ($checkpoint) {
                 $post->setSourceCheckpoint($checkpoint);
@@ -261,7 +272,7 @@ class PublisherController extends AbstractController
         $this->denyAccessUnlessGranted('edit', $post->getProject());
 
         if ($request->isMethod('POST')) {
-            $post->setContent($request->request->get('content', ''));
+            $post->setContent(mb_strimwidth($request->request->get('content', ''), 0, 5000, '…'));
             $post->setPlatforms($request->request->all('platforms') ?: []);
             $em->flush();
             $this->addFlash('success', 'Post updated.');
@@ -302,7 +313,7 @@ class PublisherController extends AbstractController
         }
 
         $post->setPublishResults($results);
-        $post->setStatus(SocialPost::STATUS_PUBLISHED);
+        $post->setStatus(SocialPostStatus::Published->value);
         $post->setPublishedAt(new \DateTimeImmutable());
         $em->flush();
 
