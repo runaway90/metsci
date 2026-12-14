@@ -14,6 +14,7 @@ class NotificationDispatcher
         private FacebookService             $facebook,
         private InstagramService            $instagram,
         private LinkedInService             $linkedin,
+        private WebhookDispatcher           $webhooks,
         private UrlGeneratorInterface       $urlGenerator,
     ) {}
 
@@ -38,6 +39,7 @@ class NotificationDispatcher
         $this->facebook->notifyCheckpointCreated($project->getTitle(), $checkpoint->getTitle(), $date, $project->isFacebookEnabled());
         $this->instagram->notifyCheckpointCreated($project->getTitle(), $checkpoint->getTitle(), $date, $project->isInstagramEnabled());
         $this->linkedin->notifyCheckpointCreated($project->getTitle(), $checkpoint->getTitle(), $date, $project->isLinkedinEnabled());
+        $this->webhooks->dispatchCheckpointCreated($checkpoint);
     }
 
     /** @param array<array{label: string, text: string}> $highlights */
@@ -59,5 +61,6 @@ class NotificationDispatcher
         $this->facebook->notifyAnalysisDone($project->getTitle(), $checkpoint->getTitle(), $date, $highlights, $project->isFacebookEnabled());
         $this->instagram->notifyAnalysisDone($project->getTitle(), $checkpoint->getTitle(), $date, $highlights, $project->isInstagramEnabled());
         $this->linkedin->notifyAnalysisDone($project->getTitle(), $checkpoint->getTitle(), $date, $highlights, $project->isLinkedinEnabled());
+        $this->webhooks->dispatchAnalysisDone($checkpoint);
     }
 }

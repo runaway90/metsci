@@ -13,6 +13,7 @@ framework:
 
         routing:
             'App\Message\AnalyzeCheckpointMessage': async
+            'App\Message\WebhookDeliveryMessage': async
 
 when@test:
     framework:

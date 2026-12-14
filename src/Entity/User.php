@@ -25,8 +25,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private array $roles = [];
 
-    #[ORM\Column]
-    private string $password;
+    #[ORM\Column(nullable: true)]
+    private ?string $password = null;
+
+    #[ORM\Column(length: 255, nullable: true, unique: true)]
+    private ?string $googleId = null;
+
+    #[ORM\Column(length: 255, nullable: true, unique: true)]
+    private ?string $githubId = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -55,8 +61,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
     public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
 
-    public function getPassword(): string { return $this->password; }
-    public function setPassword(string $password): static { $this->password = $password; return $this; }
+    public function getPassword(): ?string { return $this->password; }
+    public function setPassword(?string $password): static { $this->password = $password; return $this; }
+
+    public function getGoogleId(): ?string { return $this->googleId; }
+    public function setGoogleId(?string $id): static { $this->googleId = $id; return $this; }
+
+    public function getGithubId(): ?string { return $this->githubId; }
+    public function setGithubId(?string $id): static { $this->githubId = $id; return $this; }
 
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 

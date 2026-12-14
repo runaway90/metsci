@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Project;
 use App\Entity\ProjectInvitation;
 use App\Entity\ProjectMember;
+use App\Repository\ProjectRepository;
 use App\Repository\SmtpConfigRepository;
 use App\Repository\UserRepository;
 use App\Service\SmtpMailer;
@@ -98,6 +99,43 @@ class ProjectSettingsController extends AbstractController
 
         $em->flush();
         return $this->json(['ok' => true]);
+    }
+
+    // ── Public page ───────────────────────────────────────────────────────────
+
+    #[Route('/{id}/public', name: 'public_save', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function savePublic(Project $project, Request $request, EntityManagerInterface $em, ProjectRepository $projectRepo): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('edit', $project);
+        $d = json_decode($request->getContent(), true);
+
+        $enable = (bool) ($d['isPublic'] ?? false);
+        $project->setIsPublic($enable);
+
+        if ($enable && !$project->getSlug()) {
+            $base = $project->generateSlug();
+            $slug = $base;
+            $i = 2;
+            while ($projectRepo->findOneBy(['slug' => $slug])) {
+                $slug = $project->generateSlug((string) $i++);
+            }
+            $project->setSlug($slug);
+        }
+
+        if (!empty($d['slug'])) {
+            $newSlug = preg_replace('/[^a-z0-9-]/', '', strtolower(trim($d['slug'])));
+            if ($newSlug && $newSlug !== $project->getSlug()) {
+                if ($projectRepo->findOneBy(['slug' => $newSlug])) {
+                    return $this->json(['ok' => false, 'message' => 'This slug is already taken.']);
+                }
+                $project->setSlug($newSlug);
+            }
+        }
+
+        $em->flush();
+
+        $url = $enable ? $this->generateUrl('public_project', ['slug' => $project->getSlug()], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL) : null;
+        return $this->json(['ok' => true, 'slug' => $project->getSlug(), 'url' => $url]);
     }
 
     // ── Jira ──────────────────────────────────────────────────────────────────

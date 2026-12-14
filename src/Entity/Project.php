@@ -99,6 +99,12 @@ class Project
     #[ORM\Column]
     private bool $linkedinEnabled = false;
 
+    #[ORM\Column]
+    private bool $isPublic = false;
+
+    #[ORM\Column(length: 255, nullable: true, unique: true)]
+    private ?string $slug = null;
+
     public function __construct()
     {
         $this->createdAt  = new \DateTimeImmutable();
@@ -174,4 +180,29 @@ class Project
 
     public function isLinkedinEnabled(): bool { return $this->linkedinEnabled; }
     public function setLinkedinEnabled(bool $v): static { $this->linkedinEnabled = $v; return $this; }
+
+    public function isPublic(): bool { return $this->isPublic; }
+    public function setIsPublic(bool $v): static { $this->isPublic = $v; return $this; }
+
+    public function getSlug(): ?string { return $this->slug; }
+    public function setSlug(?string $slug): static { $this->slug = $slug; return $this; }
+
+    public function generateSlug(string $suffix = ''): string
+    {
+        $map = [
+            'а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','е'=>'e','ё'=>'yo','ж'=>'zh',
+            'з'=>'z','и'=>'i','й'=>'j','к'=>'k','л'=>'l','м'=>'m','н'=>'n','о'=>'o',
+            'п'=>'p','р'=>'r','с'=>'s','т'=>'t','у'=>'u','ф'=>'f','х'=>'kh','ц'=>'ts',
+            'ч'=>'ch','ш'=>'sh','щ'=>'shch','ъ'=>'','ы'=>'y','ь'=>'','э'=>'e','ю'=>'yu','я'=>'ya',
+        ];
+        $s = mb_strtolower($this->title);
+        $s = strtr($s, $map + array_combine(
+            array_map('mb_strtoupper', array_keys($map)),
+            array_values($map)
+        ));
+        $s = preg_replace('/[^a-z0-9\s-]/', '', $s);
+        $s = preg_replace('/[\s-]+/', '-', trim($s));
+        $s = trim($s, '-') ?: 'project';
+        return $suffix ? $s . '-' . $suffix : $s;
+    }
 }
