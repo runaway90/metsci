@@ -2,12 +2,17 @@
 
 namespace App\Service;
 
+use App\Entity\Embeddable\TelegramNotificationConfig;
 use App\Entity\TelegramConfig;
+use App\Repository\TelegramConfigRepository;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TelegramNotificationService
 {
-    public function __construct(private HttpClientInterface $http) {}
+    public function __construct(
+        private HttpClientInterface $http,
+        private TelegramConfigRepository $repo,
+    ) {}
 
     public function send(string $chatId, string $text, TelegramConfig $cfg): bool
     {
@@ -24,18 +29,26 @@ class TelegramNotificationService
         }
     }
 
-    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, string $chatId, TelegramConfig $cfg): void
+    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, TelegramNotificationConfig $projectConfig): void
     {
+        if (!$projectConfig->isEnabled() || !$projectConfig->isOnCheckpoint() || !$projectConfig->getChatId()) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getBotToken()) return;
+
         $text = "<b>MetSci — New Checkpoint</b>\n"
               . "Project: <b>" . htmlspecialchars($projectTitle) . "</b>\n"
               . "Checkpoint: " . htmlspecialchars($checkpointTitle) . "\n"
               . "Date: " . $date;
 
-        $this->send($chatId, $text, $cfg);
+        $this->send($projectConfig->getChatId(), $text, $cfg);
     }
 
-    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, string $date, array $highlights, string $chatId, TelegramConfig $cfg): void
+    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, string $date, array $highlights, TelegramNotificationConfig $projectConfig): void
     {
+        if (!$projectConfig->isEnabled() || !$projectConfig->isOnAnalysis() || !$projectConfig->getChatId()) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getBotToken()) return;
+
         $text = "<b>MetSci — AI Analysis Complete</b>\n"
               . "Project: <b>" . htmlspecialchars($projectTitle) . "</b>\n"
               . "Checkpoint: " . htmlspecialchars($checkpointTitle) . " (" . $date . ")";
@@ -44,6 +57,6 @@ class TelegramNotificationService
             $text .= "\n\n<b>" . htmlspecialchars($h['label']) . "</b>\n" . htmlspecialchars((string) $h['text']);
         }
 
-        $this->send($chatId, $text, $cfg);
+        $this->send($projectConfig->getChatId(), $text, $cfg);
     }
 }

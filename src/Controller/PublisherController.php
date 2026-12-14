@@ -7,9 +7,6 @@ use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Entity\SocialPost;
 use App\Repository\ArticleRepository;
-use App\Repository\FacebookConfigRepository;
-use App\Repository\InstagramConfigRepository;
-use App\Repository\LinkedInConfigRepository;
 use App\Repository\ProjectRepository;
 use App\Repository\SocialPostRepository;
 use App\Service\ClaudeAnalysisService;
@@ -186,9 +183,9 @@ class PublisherController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         ProjectRepository $projectRepo,
-        FacebookConfigRepository $fbRepo,
-        InstagramConfigRepository $igRepo,
-        LinkedInConfigRepository $liRepo
+        FacebookService $fb,
+        InstagramService $ig,
+        LinkedInService $li
     ): Response {
         $projects = $projectRepo->findByUser($this->getUser());
 
@@ -223,17 +220,13 @@ class PublisherController extends AbstractController
             $preselectedProject = $projectRepo->find($pid);
         }
 
-        $fbCfg = $fbRepo->findConfig();
-        $igCfg = $igRepo->findConfig();
-        $liCfg = $liRepo->findConfig();
-
         return $this->render('publisher/social_new.html.twig', [
             'projects'             => $projects,
             'preselectedProject'   => $preselectedProject,
             'checkpointsByProject' => $this->buildCheckpointsByProject($projects),
-            'fbAvailable'          => $fbCfg && $fbCfg->isEnabled() && $fbCfg->getPageId(),
-            'igAvailable'          => $igCfg && $igCfg->isEnabled() && $igCfg->getIgUserId(),
-            'liAvailable'          => $liCfg && $liCfg->isEnabled() && $liCfg->getOrganizationId(),
+            'fbAvailable'          => $fb->isAvailable(),
+            'igAvailable'          => $ig->isAvailable(),
+            'liAvailable'          => $li->isAvailable(),
         ]);
     }
 
@@ -250,9 +243,9 @@ class PublisherController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         ProjectRepository $projectRepo,
-        FacebookConfigRepository $fbRepo,
-        InstagramConfigRepository $igRepo,
-        LinkedInConfigRepository $liRepo
+        FacebookService $fb,
+        InstagramService $ig,
+        LinkedInService $li
     ): Response {
         $this->denyAccessUnlessGranted('edit', $post->getProject());
 
@@ -265,16 +258,13 @@ class PublisherController extends AbstractController
         }
 
         $projects = $projectRepo->findByUser($this->getUser());
-        $fbCfg    = $fbRepo->findConfig();
-        $igCfg    = $igRepo->findConfig();
-        $liCfg    = $liRepo->findConfig();
 
         return $this->render('publisher/social_edit.html.twig', [
             'post'                 => $post,
             'checkpointsByProject' => $this->buildCheckpointsByProject($projects),
-            'fbAvailable'          => $fbCfg && $fbCfg->isEnabled() && $fbCfg->getPageId(),
-            'igAvailable'          => $igCfg && $igCfg->isEnabled() && $igCfg->getIgUserId(),
-            'liAvailable'          => $liCfg && $liCfg->isEnabled() && $liCfg->getOrganizationId(),
+            'fbAvailable'          => $fb->isAvailable(),
+            'igAvailable'          => $ig->isAvailable(),
+            'liAvailable'          => $li->isAvailable(),
         ]);
     }
 
@@ -283,11 +273,8 @@ class PublisherController extends AbstractController
         SocialPost $post,
         EntityManagerInterface $em,
         FacebookService $fb,
-        FacebookConfigRepository $fbRepo,
         InstagramService $ig,
-        InstagramConfigRepository $igRepo,
-        LinkedInService $li,
-        LinkedInConfigRepository $liRepo
+        LinkedInService $li
     ): Response {
         $this->denyAccessUnlessGranted('edit', $post->getProject());
 
@@ -295,26 +282,12 @@ class PublisherController extends AbstractController
         $content = $post->getContent();
 
         foreach ($post->getPlatforms() as $platform) {
-            switch ($platform) {
-                case 'facebook':
-                    $cfg                 = $fbRepo->findConfig();
-                    $results['facebook'] = $cfg && $cfg->isEnabled() && $cfg->getPageId()
-                        ? $fb->post($content, $cfg)
-                        : false;
-                    break;
-                case 'instagram':
-                    $cfg                  = $igRepo->findConfig();
-                    $results['instagram'] = $cfg && $cfg->isEnabled() && $cfg->getIgUserId()
-                        ? $ig->post($content, $cfg)
-                        : false;
-                    break;
-                case 'linkedin':
-                    $cfg                 = $liRepo->findConfig();
-                    $results['linkedin'] = $cfg && $cfg->isEnabled() && $cfg->getOrganizationId()
-                        ? $li->post($content, $cfg)
-                        : false;
-                    break;
-            }
+            match ($platform) {
+                'facebook'  => $results['facebook']  = $fb->post($content),
+                'instagram' => $results['instagram'] = $ig->post($content),
+                'linkedin'  => $results['linkedin']  = $li->post($content),
+                default     => null,
+            };
         }
 
         $post->setPublishResults($results);

@@ -2,12 +2,17 @@
 
 namespace App\Service;
 
+use App\Entity\Embeddable\SmsNotificationConfig;
 use App\Entity\SmsConfig;
+use App\Repository\SmsConfigRepository;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class SmsNotificationService
 {
-    public function __construct(private HttpClientInterface $http) {}
+    public function __construct(
+        private HttpClientInterface $http,
+        private SmsConfigRepository $repo,
+    ) {}
 
     public function send(string $to, string $body, SmsConfig $cfg): bool
     {
@@ -29,18 +34,26 @@ class SmsNotificationService
         }
     }
 
-    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, array $phones, SmsConfig $cfg): void
+    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, SmsNotificationConfig $projectConfig): void
     {
+        if (!$projectConfig->isEnabled() || !$projectConfig->isOnCheckpoint() || !$projectConfig->getPhones()) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getTwilioSid()) return;
+
         $body = mb_strimwidth("MetSci: New checkpoint \"{$checkpointTitle}\" in {$projectTitle} ({$date}).", 0, 160, '…');
-        foreach ($phones as $phone) {
+        foreach ($projectConfig->getPhones() as $phone) {
             $this->send($phone, $body, $cfg);
         }
     }
 
-    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, array $phones, SmsConfig $cfg): void
+    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, SmsNotificationConfig $projectConfig): void
     {
+        if (!$projectConfig->isEnabled() || !$projectConfig->isOnAnalysis() || !$projectConfig->getPhones()) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getTwilioSid()) return;
+
         $body = mb_strimwidth("MetSci: AI analysis done for \"{$checkpointTitle}\" in {$projectTitle}. Open MetSci to see results.", 0, 160, '…');
-        foreach ($phones as $phone) {
+        foreach ($projectConfig->getPhones() as $phone) {
             $this->send($phone, $body, $cfg);
         }
     }

@@ -3,25 +3,66 @@
 namespace App\Service;
 
 use App\Entity\LinkedInConfig;
+use App\Repository\LinkedInConfigRepository;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LinkedInService
 {
-    public function __construct(private HttpClientInterface $http) {}
+    public function __construct(
+        private HttpClientInterface $http,
+        private LinkedInConfigRepository $repo,
+    ) {}
 
-    public function post(string $text, LinkedInConfig $cfg): bool
+    public function isAvailable(): bool
     {
-        $orgId = $cfg->getOrganizationId();
-        $token = $cfg->getAccessToken();
+        $cfg = $this->repo->findConfig();
+        return $cfg !== null && $cfg->isEnabled() && (bool) $cfg->getOrganizationId();
+    }
 
-        if (!$orgId || !$token) {
-            return false;
+    public function post(string $text): bool
+    {
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->getOrganizationId()) return false;
+        return $this->doPost($text, $cfg);
+    }
+
+    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, bool $projectEnabled): void
+    {
+        if (!$projectEnabled) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->isPostOnCheckpoint() || !$cfg->getOrganizationId()) return;
+
+        $this->doPost(
+            "📊 New project checkpoint added\n\n"
+            . "Project: {$projectTitle}\n"
+            . "Checkpoint: {$checkpointTitle} — {$date}\n\n"
+            . "Tracking progress with MetSci. #ProjectManagement #DataDriven",
+            $cfg
+        );
+    }
+
+    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, string $date, array $highlights, bool $projectEnabled): void
+    {
+        if (!$projectEnabled) return;
+        $cfg = $this->repo->findConfig();
+        if (!$cfg || !$cfg->isEnabled() || !$cfg->isPostOnAnalysis() || !$cfg->getOrganizationId()) return;
+
+        $text = "🤖 AI analysis complete for \"{$projectTitle}\"\n\n"
+              . "Checkpoint: {$checkpointTitle} ({$date})";
+        foreach (array_slice($highlights, 0, 2) as $h) {
+            $text .= "\n\n▸ {$h['label']}: {$h['text']}";
         }
+        $text .= "\n\n#MetSci #AIAnalysis #Innovation";
 
+        $this->doPost($text, $cfg);
+    }
+
+    private function doPost(string $text, LinkedInConfig $cfg): bool
+    {
         try {
             $response = $this->http->request('POST', 'https://api.linkedin.com/v2/ugcPosts', [
                 'json'    => [
-                    'author'          => "urn:li:organization:{$orgId}",
+                    'author'          => "urn:li:organization:{$cfg->getOrganizationId()}",
                     'lifecycleState'  => 'PUBLISHED',
                     'specificContent' => [
                         'com.linkedin.ugc.ShareContent' => [
@@ -34,8 +75,8 @@ class LinkedInService
                     ],
                 ],
                 'headers' => [
-                    'Authorization'              => 'Bearer ' . $token,
-                    'X-Restli-Protocol-Version'  => '2.0.0',
+                    'Authorization'             => 'Bearer ' . $cfg->getAccessToken(),
+                    'X-Restli-Protocol-Version' => '2.0.0',
                 ],
                 'timeout' => 10,
             ]);
@@ -43,29 +84,5 @@ class LinkedInService
         } catch (\Throwable) {
             return false;
         }
-    }
-
-    public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, LinkedInConfig $cfg): void
-    {
-        $text = "📊 New project checkpoint added\n\n"
-              . "Project: {$projectTitle}\n"
-              . "Checkpoint: {$checkpointTitle} — {$date}\n\n"
-              . "Tracking progress with MetSci. #ProjectManagement #DataDriven";
-
-        $this->post($text, $cfg);
-    }
-
-    public function notifyAnalysisDone(string $projectTitle, string $checkpointTitle, string $date, array $highlights, LinkedInConfig $cfg): void
-    {
-        $text = "🤖 AI analysis complete for \"{$projectTitle}\"\n\n"
-              . "Checkpoint: {$checkpointTitle} ({$date})";
-
-        foreach (array_slice($highlights, 0, 2) as $h) {
-            $text .= "\n\n▸ {$h['label']}: {$h['text']}";
-        }
-
-        $text .= "\n\n#MetSci #AIAnalysis #Innovation";
-
-        $this->post($text, $cfg);
     }
 }
