@@ -279,4 +279,58 @@ WHERE c.project = :project
 | 5 | N+1 запросы — eager load + O(1) lookup | 6534789 |
 | 6 | Раздутые конструкторы — config repos в сервисы | 4c4d6e7 |
 | 7 | Финальные улучшения (enums, PromptDefaults, rate limit, email template, bug fix) | — |
-| 8 | Publisher enums + пагинация + SmtpMailer + разбивка контроллера | — |
+| 8 | Publisher enums + пагинация + SmtpMailer + разбивка контроллера | f9993bc |
+| 9 | OAuth, публичные страницы проектов, REST API + Webhooks | d5abbaf |
+
+---
+
+## Пункт 9 — OAuth, публичные страницы, REST API + Webhooks
+
+### 1. OAuth (Google / GitHub)
+Пакеты: `knpuniversity/oauth2-client-bundle`, `league/oauth2-google`, `league/oauth2-github`.
+- `src/Security/GoogleAuthenticator.php` / `GitHubAuthenticator.php` — кастомные аутентификаторы (KnpU OAuth2Authenticator), создают пользователя при первом входе
+- `src/Controller/OAuthController.php` — маршруты `/oauth/google`, `/oauth/github` и callback'и
+- `config/packages/knpu_oauth2_client.yaml` — конфигурация клиентов
+- `config/packages/security.yaml` — добавлены `custom_authenticators` в `main` firewall; `/oauth/` и `/p/` в `PUBLIC_ACCESS`
+- `src/Entity/User.php` — поля `googleId`, `githubId` (nullable unique); `password` стал nullable
+- `templates/auth/login.html.twig` — кнопки «Google» и «GitHub» с SVG-логотипами
+- `.env` — переменные `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+
+### 2. Публичные страницы проектов
+- `src/Entity/Project.php` — поля `isPublic` (bool) и `slug` (varchar 255, unique nullable)
+- `generateSlug()` — транслитерация кириллицы + slugify + проверка коллизий
+- `src/Controller/ProjectSettingsController.php` — метод `savePublic()` (`POST /projects/{id}/public`): включает флаг, генерирует slug, принимает кастомный slug
+- `src/Controller/PublicProjectController.php` — `GET /p/{slug}` без авторизации
+- `templates/public/project.html.twig` — чистый шаблон: заголовок, ценности, 5 последних чекпоинтов с метриками и AI-инсайтом (cross_cutting), ссылка на MetSci
+
+### 3. REST API
+- `src/Entity/ApiToken.php` — id, user, name, tokenHash (SHA-256), scopes (json), createdAt, lastUsedAt
+- `ApiToken::generate()` — статический factory, `mts_` + 32 случайных байта; plain token возвращается один раз
+- `src/Repository/ApiTokenRepository.php` — `findByHash()`, `findByUser()`
+- `src/Security/ApiTokenAuthenticator.php` — stateless, читает `Authorization: Bearer mts_...`, хеширует, ищет в БД, обновляет `lastUsedAt`
+- `config/packages/security.yaml` — firewall `api` (pattern `^/api/`, stateless)
+- `src/Controller/Api/V1/ProjectApiController.php`:
+  - `GET /api/v1/projects` — список проектов пользователя
+  - `GET /api/v1/projects/{id}` — проект с values и метриками
+  - `GET /api/v1/projects/{id}/checkpoints` — список чекпоинтов
+  - `POST /api/v1/projects/{id}/checkpoints` — создать чекпоинт
+- `src/Controller/Api/V1/CheckpointApiController.php`:
+  - `GET /api/v1/checkpoints/{id}` — чекпоинт с entries и AI-анализами
+- `src/Controller/ApiSettingsController.php` — CRUD для токенов и вебхуков (`/settings/api`)
+- `templates/settings/api.html.twig` — UI для управления токенами (create/revoke) и вебхуками (create/delete/toggle)
+- Ссылка «API & Webhooks» добавлена в боковое меню
+
+### 4. Webhooks
+- `src/Entity/Webhook.php` — id, user, url, events (json), secret (nullable), isActive, createdAt, lastFiredAt, lastStatus
+- `src/Repository/WebhookRepository.php` — `findActiveForEvent()`, `findByUser()`
+- `src/Message/WebhookDeliveryMessage.php` — DTO: webhookId, event, payload
+- `src/MessageHandler/WebhookDeliveryHandler.php` — HTTP POST на URL вебхука; добавляет заголовок `X-MetSci-Signature: sha256=<hmac>` если задан secret; обновляет `lastFiredAt` / `lastStatus`
+- `src/Service/WebhookDispatcher.php` — `dispatchCheckpointCreated()` / `dispatchAnalysisDone()`; находит активные вебхуки пользователя и кидает `WebhookDeliveryMessage` в очередь
+- `src/Service/NotificationDispatcher.php` — вызывает `WebhookDispatcher` в конце обоих методов notify
+- `config/packages/messenger.yaml` — `WebhookDeliveryMessage` → transport `async`
+
+### 5. Миграция
+`migrations/Version20261214000002.php`:
+- `users`: `password` → nullable; добавлены `google_id`, `github_id` (unique)
+- `projects`: добавлены `is_public` (bool default false), `slug` (varchar unique nullable)
+- Новые таблицы: `api_tokens`, `webhooks`
