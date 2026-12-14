@@ -1,0 +1,409 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}О системе — MetSci{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-white font-sans text-slate-800">
+
+    {# ── Шапка ─────────────────────────────────────────────────────────────── #}
+    <header class="bg-indigo-700 text-white">
+        <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 001.5 2.122V21m-4.5-3.75h4.5"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight">MetSci</span>
+            </div>
+            {% if app.user %}
+            <a href="{{ path('dashboard') }}" class="text-sm text-indigo-200 hover:text-white transition-colors">← Вернуться в систему</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {# ── Герой ─────────────────────────────────────────────────────────────── #}
+    <section class="bg-gradient-to-b from-indigo-700 to-indigo-600 text-white pb-16 pt-4">
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <div class="inline-block bg-white/10 text-indigo-100 text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-6">Платформа управления научными проектами</div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-5">
+                Измеряйте прогресс.<br>
+                <span class="text-indigo-200">Анализируйте с ИИ.</span>
+            </h1>
+            <p class="text-indigo-100 text-lg max-w-2xl mx-auto leading-relaxed">
+                MetSci помогает исследовательским командам отслеживать измеримый прогресс по проектам,
+                автоматически анализировать тенденции с помощью Claude и публиковать результаты
+                в научных статьях и социальных сетях.
+            </p>
+        </div>
+    </section>
+
+    <div class="max-w-5xl mx-auto px-6 py-16 space-y-20">
+
+        {# ── Проекты ───────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Проекты</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-5">
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-2">Создание и управление</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Создайте проект с названием, описанием, уставом и датами начала/окончания. Устав проекта используется ИИ как контекст при анализе — чем он подробнее, тем точнее интерпретация данных.</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-2">Команда и роли</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Приглашайте участников по ссылке. Роль <strong>«редактор»</strong> даёт право вносить данные и управлять метриками; роль <strong>«наблюдатель»</strong> — только читать. Менеджер проекта управляет составом команды.</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-2">Настройки уведомлений</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Для каждого проекта независимо настраиваются каналы уведомлений: почта, SMS, Telegram, Teams, Facebook, Instagram, LinkedIn — с раздельным включением для событий «создан чекпоинт» и «завершён анализ».</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-2">Пользовательские промпты</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Для каждого проекта можно переопределить системные промпты Claude: отдельный шаблон для анализа ценностей и для сквозного анализа. Поддерживаются переменные <code class="bg-slate-200 px-1 rounded text-xs">{'{{CHARTER}}'}</code>, <code class="bg-slate-200 px-1 rounded text-xs">{'{{METRIC_HISTORY}}'}</code> и другие.</p>
+                </div>
+            </div>
+        </section>
+
+        {# ── Ценности и метрики ────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Ценности и метрики</h2>
+            </div>
+            <p class="text-slate-600 mb-6 leading-relaxed">
+                Структура измерений в MetSci двухуровневая: <strong>ценности</strong> — это ключевые направления проекта (например, «Научная новизна», «Эффективность команды», «Практическая применимость»). Под каждой ценностью — набор конкретных <strong>метрик</strong> с единицами измерения.
+            </p>
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div class="border border-slate-200 rounded-xl p-5">
+                    <div class="text-emerald-600 font-bold text-sm uppercase tracking-wide mb-2">Каталог</div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Общий каталог ценностей и метрик, доступный всем проектам. Системные записи защищены от удаления. Добавляйте собственные и переиспользуйте их в разных проектах.</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-5">
+                    <div class="text-emerald-600 font-bold text-sm uppercase tracking-wide mb-2">Единицы измерения</div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Справочник единиц: %, баллы, кол-во публикаций, индексы — создавайте собственные единицы для точного отображения в отчётах и анализе.</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-5">
+                    <div class="text-emerald-600 font-bold text-sm uppercase tracking-wide mb-2">Анализ метрики</div>
+                    <p class="text-slate-600 text-sm leading-relaxed">Для любой метрики можно запустить индивидуальный ИИ-анализ: Claude оценит тренд, сделает прогноз до конца проекта и предложит конкретное действие команде.</p>
+                </div>
+            </div>
+        </section>
+
+        {# ── Чекпоинты ────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Чекпоинты</h2>
+            </div>
+            <p class="text-slate-600 mb-6 leading-relaxed">
+                Чекпоинт — это срез состояния проекта в конкретную дату. Он содержит заметки, числовые значения по каждой метрике с комментариями, и запускает ИИ-анализ в фоне.
+            </p>
+            <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 font-mono text-sm leading-relaxed">
+                <div class="text-slate-400 mb-3 text-xs uppercase tracking-widest">Жизненный цикл чекпоинта</div>
+                <div class="space-y-2">
+                    <div><span class="text-amber-400">pending</span> <span class="text-slate-500">→ чекпоинт создан, анализ ещё не запущен</span></div>
+                    <div><span class="text-blue-400">processing</span> <span class="text-slate-500">→ ИИ-анализ запущен в очереди (RabbitMQ)</span></div>
+                    <div><span class="text-emerald-400">done</span> <span class="text-slate-500">→ все анализы завершены, отправлены уведомления</span></div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-700 text-slate-400 text-xs">
+                    Каждый отдельный анализ также имеет свой статус: pending → processing → done | failed
+                </div>
+            </div>
+        </section>
+
+        {# ── ИИ-анализ ────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">ИИ-анализ (Claude)</h2>
+            </div>
+            <p class="text-slate-600 mb-6 leading-relaxed">
+                Все запросы к ИИ ограничены: 20 обращений в минуту на пользователя. Система поддерживает несколько провайдеров (Anthropic, OpenAI, Google, GitHub Copilot) с переключением без перезапуска.
+            </p>
+            <div class="space-y-3">
+                <div class="flex gap-4 p-5 border border-slate-200 rounded-xl hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                    <div class="shrink-0 w-8 h-8 bg-violet-600 text-white rounded-lg flex items-center justify-center text-sm font-bold">1</div>
+                    <div>
+                        <div class="font-semibold text-slate-900 mb-1">Анализ по ценности</div>
+                        <p class="text-slate-600 text-sm leading-relaxed">Запускается автоматически для каждой ценности проекта после создания чекпоинта. Оценивает тренд метрик, прогноз к концу проекта и качество измерений. Результат: <code class="bg-slate-100 px-1 rounded text-xs">trend_analysis</code>, <code class="bg-slate-100 px-1 rounded text-xs">future_outlook</code>, <code class="bg-slate-100 px-1 rounded text-xs">metric_quality</code>.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 p-5 border border-slate-200 rounded-xl hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                    <div class="shrink-0 w-8 h-8 bg-violet-600 text-white rounded-lg flex items-center justify-center text-sm font-bold">2</div>
+                    <div>
+                        <div class="font-semibold text-slate-900 mb-1">Сквозной анализ</div>
+                        <p class="text-slate-600 text-sm leading-relaxed">Автоматически после каждого чекпоинта. Смотрит на все ценности одновременно: выявляет противоречия, оценивает научную и практическую ценность, качество командного взаимодействия и удовлетворённость руководителя. Результат: 5 ключей JSON.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 p-5 border border-slate-200 rounded-xl hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                    <div class="shrink-0 w-8 h-8 bg-indigo-500 text-white rounded-lg flex items-center justify-center text-sm font-bold">3</div>
+                    <div>
+                        <div class="font-semibold text-slate-900 mb-1">Анализ тренда метрики</div>
+                        <p class="text-slate-600 text-sm leading-relaxed">Запускается вручную для любой метрики. Claude анализирует всю историю значений и даёт ответы на три вопроса: направление тренда, прогноз к дедлайну, рекомендуемое действие команды.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 p-5 border border-slate-200 rounded-xl hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                    <div class="shrink-0 w-8 h-8 bg-indigo-500 text-white rounded-lg flex items-center justify-center text-sm font-bold">4</div>
+                    <div>
+                        <div class="font-semibold text-slate-900 mb-1">Тренды проекта</div>
+                        <p class="text-slate-600 text-sm leading-relaxed">Запускается вручную по всему проекту. Охватывает полную историю всех метрик и даёт общую картину: ключевые тренды, тревожные сигналы, рекомендации на следующий период, общая оценка здоровья проекта.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 p-5 border border-slate-200 rounded-xl hover:border-violet-200 hover:bg-violet-50/30 transition-colors">
+                    <div class="shrink-0 w-8 h-8 bg-indigo-500 text-white rounded-lg flex items-center justify-center text-sm font-bold">5</div>
+                    <div>
+                        <div class="font-semibold text-slate-900 mb-1">Анализ сравнения чекпоинтов</div>
+                        <p class="text-slate-600 text-sm leading-relaxed">В разделе «Сравнение» выберите любые два чекпоинта и выбранные метрики — Claude интерпретирует дельты и возвращает: резюме прогресса, положительные изменения, тревожные метрики, конкретные рекомендации.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {# ── Сравнение ─────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-sky-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Сравнение чекпоинтов</h2>
+            </div>
+            <p class="text-slate-600 leading-relaxed mb-5">
+                Инструмент сравнения позволяет выбрать любые два чекпоинта одного проекта и получить таблицу дельт по каждой метрике: значение A, значение B, абсолютное и процентное изменение. Можно выбрать только интересующие метрики, запустить ИИ-интерпретацию и отправить отчёт (таблица + анализ) по электронной почте любому получателю.
+            </p>
+            <div class="grid sm:grid-cols-3 gap-4 text-center">
+                <div class="bg-sky-50 border border-sky-100 rounded-xl p-4">
+                    <div class="text-2xl font-extrabold text-sky-700 mb-1">A → B</div>
+                    <div class="text-sm text-slate-600">Дельта по каждой метрике</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-100 rounded-xl p-4">
+                    <div class="text-2xl font-extrabold text-sky-700 mb-1">ИИ</div>
+                    <div class="text-sm text-slate-600">Интерпретация изменений</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-100 rounded-xl p-4">
+                    <div class="text-2xl font-extrabold text-sky-700 mb-1">Email</div>
+                    <div class="text-sm text-slate-600">Отправка HTML-отчёта</div>
+                </div>
+            </div>
+        </section>
+
+        {# ── Паблишер ─────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Publisher — статьи и соцсети</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
+                        Научные статьи
+                    </h3>
+                    <ul class="space-y-2 text-slate-600 text-sm leading-relaxed">
+                        <li class="flex gap-2"><span class="text-rose-400 mt-0.5">•</span> Создание вручную или генерация с помощью ИИ</li>
+                        <li class="flex gap-2"><span class="text-rose-400 mt-0.5">•</span> Статья в Markdown: аннотация, введение, методология, результаты, обсуждение, заключение (1 500–2 500 слов)</li>
+                        <li class="flex gap-2"><span class="text-rose-400 mt-0.5">•</span> Контент берётся из истории чекпоинтов и завершённых ИИ-анализов проекта</li>
+                        <li class="flex gap-2"><span class="text-rose-400 mt-0.5">•</span> Статусы черновик / опубликовано, дата публикации</li>
+                        <li class="flex gap-2"><span class="text-rose-400 mt-0.5">•</span> Анонс (excerpt) для страниц-листингов</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
+                        Посты в соцсетях
+                    </h3>
+                    <ul class="space-y-2 text-slate-600 text-sm leading-relaxed">
+                        <li class="flex gap-2"><span class="text-indigo-400 mt-0.5">•</span> Создание вручную или генерация через ИИ (400–600 символов)</li>
+                        <li class="flex gap-2"><span class="text-indigo-400 mt-0.5">•</span> Привязка к конкретному чекпоинту для контекста</li>
+                        <li class="flex gap-2"><span class="text-indigo-400 mt-0.5">•</span> Выбор платформ: Facebook, Instagram, LinkedIn</li>
+                        <li class="flex gap-2"><span class="text-indigo-400 mt-0.5">•</span> Публикация одним кликом; результат по каждой платформе сохраняется</li>
+                        <li class="flex gap-2"><span class="text-indigo-400 mt-0.5">•</span> Статусы черновик / опубликовано</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        {# ── Уведомления ──────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Уведомления</h2>
+            </div>
+            <p class="text-slate-600 mb-6 text-sm leading-relaxed">Уведомления отправляются при двух событиях: <strong>создан чекпоинт</strong> и <strong>завершён ИИ-анализ</strong>.</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100">
+                            <th class="text-left px-4 py-3 font-semibold text-slate-700 rounded-tl-xl">Канал</th>
+                            <th class="text-left px-4 py-3 font-semibold text-slate-700">Уровень конфигурации</th>
+                            <th class="text-left px-4 py-3 font-semibold text-slate-700 rounded-tr-xl">Особенности</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">Email (SMTP)</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + на проект</td>
+                            <td class="px-4 py-3 text-slate-600">Кастомный префикс темы, текст, подпись; опционально — информация о проекте и руководителе</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">SMS (Twilio)</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + на проект</td>
+                            <td class="px-4 py-3 text-slate-600">Список номеров телефонов, раздельное включение по событиям</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">Telegram</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + на проект</td>
+                            <td class="px-4 py-3 text-slate-600">ID чата, раздельное включение по событиям</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">Microsoft Teams</td>
+                            <td class="px-4 py-3 text-slate-600">На проект</td>
+                            <td class="px-4 py-3 text-slate-600">Webhook URL, зашифрован в базе, Adaptive Card</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">Facebook</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + флаг на проект</td>
+                            <td class="px-4 py-3 text-slate-600">Graph API, публикация на страницу</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">Instagram</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + флаг на проект</td>
+                            <td class="px-4 py-3 text-slate-600">Graph API, двухшаговая публикация</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-medium">LinkedIn</td>
+                            <td class="px-4 py-3 text-slate-600">Глобальный + флаг на проект</td>
+                            <td class="px-4 py-3 text-slate-600">UGC Posts API, Bearer-токен</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {# ── Jira ─────────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Интеграция с Jira</h2>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+                В настройках каждого проекта задаётся URL инсталляции Jira, ключ проекта, email и API-токен (хранится зашифрованным). Прямо из страницы сравнения чекпоинтов можно создать задачу в Jira с заголовком, описанием и ссылкой на источник. Доступно тестирование подключения из интерфейса.
+            </p>
+        </section>
+
+        {# ── Отчёты ───────────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-slate-200 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">PDF-отчёт</h2>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+                По любому проекту формируется PDF-документ, включающий информацию о проекте, все ценности и метрики, историю чекпоинтов с числовыми данными и результаты ИИ-анализов. Подходит для презентации стейкхолдерам или архивирования.
+            </p>
+        </section>
+
+        {# ── Безопасность ─────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Безопасность</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-5">
+                <div class="bg-green-50 border border-green-100 rounded-xl p-5">
+                    <h3 class="font-semibold text-slate-900 mb-2">Шифрование учётных данных</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Все API-ключи, токены, пароли SMTP и адреса Webhook хранятся в базе данных в зашифрованном виде (AES-256-CBC). Ключ шифрования производится от <code class="bg-white px-1 rounded text-xs border border-slate-200">APP_SECRET</code>. Расшифровка прозрачна — происходит автоматически при загрузке из ORM.</p>
+                </div>
+                <div class="bg-green-50 border border-green-100 rounded-xl p-5">
+                    <h3 class="font-semibold text-slate-900 mb-2">Контроль доступа</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Доступ к проектам регулируется трёхуровневой моделью: <strong>менеджер</strong> → полный доступ; <strong>редактор</strong> → чтение и запись; <strong>наблюдатель</strong> → только чтение. Настройки системы доступны только администраторам (<code class="bg-white px-1 rounded text-xs border border-slate-200">ROLE_ADMIN</code>).</p>
+                </div>
+                <div class="bg-green-50 border border-green-100 rounded-xl p-5">
+                    <h3 class="font-semibold text-slate-900 mb-2">Лимиты ИИ-запросов</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Скользящее окно: не более 20 обращений к ИИ в минуту на пользователя. Применяется ко всем 5 AI-эндпоинтам: анализ метрики, тренды проекта, сравнение чекпоинтов, генерация статьи, генерация поста.</p>
+                </div>
+                <div class="bg-green-50 border border-green-100 rounded-xl p-5">
+                    <h3 class="font-semibold text-slate-900 mb-2">Скрытие внутренних ошибок</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Технические исключения никогда не передаются клиенту — API возвращает только обобщённые сообщения об ошибках. Детали сбоев логируются в <code class="bg-white px-1 rounded text-xs border border-slate-200">var/log/</code> через PSR-3 Logger.</p>
+                </div>
+            </div>
+        </section>
+
+        {# ── Технологии ───────────────────────────────────────────────────── #}
+        <section>
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-slate-200 rounded-xl flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold">Технологии</h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {% set tech = [
+                    ['Symfony 7.4', 'PHP 8.2'],
+                    ['Doctrine ORM 3.6', 'PostgreSQL 16'],
+                    ['RabbitMQ 3', 'Redis 7'],
+                    ['JWT Auth', 'Vite + Tailwind'],
+                    ['Dompdf 3', 'Twig 3'],
+                    ['Symfony HttpClient', 'Symfony Mailer'],
+                    ['Twilio API', 'Telegram Bot API'],
+                    ['Facebook Graph API', 'LinkedIn UGC API'],
+                ] %}
+                {% for pair in tech %}
+                <div class="bg-slate-100 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 text-center leading-5">
+                    {{ pair[0] }}<br><span class="text-slate-500 font-normal text-xs">{{ pair[1] }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
+
+    {# ── Футер ─────────────────────────────────────────────────────────────── #}
+    <footer class="border-t border-slate-200 mt-10">
+        <div class="max-w-5xl mx-auto px-6 py-8 text-center text-slate-400 text-sm">
+            MetSci &mdash; © Все права защищены. Коммерческое и научное использование запрещено.
+        </div>
+    </footer>
+
+</div>
+{% endblock %}

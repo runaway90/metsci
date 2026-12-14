@@ -42,6 +42,12 @@ class DashboardController extends AbstractController
         ]);
     }
 
+    #[Route('/about', name: 'about')]
+    public function about(): Response
+    {
+        return $this->render('about.html.twig');
+    }
+
     #[Route('/dashboard/charts', name: 'dashboard_charts')]
     public function charts(ProjectRepository $projectRepo): JsonResponse
     {
