@@ -5,6 +5,7 @@ namespace App\MessageHandler;
 use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\CheckpointRepository;
 use App\Service\ClaudeAnalysisService;
 use App\Service\NotificationDispatcher;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,6 +18,7 @@ class AnalyzeCheckpointHandler
         private EntityManagerInterface $em,
         private ClaudeAnalysisService $claude,
         private NotificationDispatcher $dispatcher,
+        private CheckpointRepository $checkpointRepo,
     ) {}
 
     public function __invoke(AnalyzeCheckpointMessage $message): void
@@ -26,6 +28,9 @@ class AnalyzeCheckpointHandler
         if (!$checkpoint) {
             return;
         }
+
+        // Eager-load all checkpoints + metric entries + metrics for the project in one query
+        $this->checkpointRepo->loadProjectCheckpointsEager($checkpoint->getProject());
 
         // Remove previous analyses for this checkpoint
         foreach ($checkpoint->getAnalyses() as $old) {

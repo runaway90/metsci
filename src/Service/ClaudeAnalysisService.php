@@ -158,19 +158,28 @@ PROMPT;
         return $this->call($prompt);
     }
 
+    /** @return array<int, \App\Entity\MetricEntry> keyed by metric ID */
+    private function entryIndex(\App\Entity\Checkpoint $cp): array
+    {
+        $map = [];
+        foreach ($cp->getMetricEntries() as $entry) {
+            $map[$entry->getMetric()->getId()] = $entry;
+        }
+        return $map;
+    }
+
     private function buildSingleMetricHistory(\App\Entity\Metric $metric): string
     {
-        $project = $metric->getProjectValue()->getProject();
-        $lines = [];
+        $project  = $metric->getProjectValue()->getProject();
+        $targetId = $metric->getId();
+        $lines    = [];
 
         foreach ($project->getCheckpoints() as $cp) {
-            foreach ($cp->getMetricEntries() as $entry) {
-                if ($entry->getMetric()->getId() === $metric->getId()) {
-                    $val     = $entry->getValue() ?? 'N/A';
-                    $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
-                    $lines[] = "- {$cp->getTitle()} ({$cp->getDate()->format('d M Y')}): {$val}{$comment}";
-                    break;
-                }
+            $entry = $this->entryIndex($cp)[$targetId] ?? null;
+            if ($entry) {
+                $val     = $entry->getValue() ?? 'N/A';
+                $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
+                $lines[] = "- {$cp->getTitle()} ({$cp->getDate()->format('d M Y')}): {$val}{$comment}";
             }
         }
 
@@ -195,19 +204,19 @@ PROMPT;
             $lines[] = "## Value: {$value->getName()}";
 
             foreach ($project->getCheckpoints() as $cp) {
-                $cpLines = ["  ### {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
-                $hasData = false;
+                $cpLines  = ["  ### {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
+                $hasData  = false;
+                $entryIdx = $this->entryIndex($cp);
 
                 foreach ($value->getMetrics() as $metric) {
                     if (!$metric->isActive()) continue;
-                    foreach ($cp->getMetricEntries() as $entry) {
-                        if ($entry->getMetric()->getId() === $metric->getId()) {
-                            $val     = $entry->getValue() ?? 'N/A';
-                            $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
-                            $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
-                            $cpLines[] = "    - {$metric->getName()}: {$val}{$unit}{$comment}";
-                            $hasData = true;
-                        }
+                    $entry = $entryIdx[$metric->getId()] ?? null;
+                    if ($entry) {
+                        $val     = $entry->getValue() ?? 'N/A';
+                        $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
+                        $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
+                        $cpLines[] = "    - {$metric->getName()}: {$val}{$unit}{$comment}";
+                        $hasData = true;
                     }
                 }
 
@@ -253,22 +262,22 @@ PROMPT;
     private function buildMetricHistory(Checkpoint $currentCheckpoint, ProjectValue $value): string
     {
         $project = $currentCheckpoint->getProject();
-        $lines = [];
+        $lines   = [];
 
         foreach ($project->getCheckpoints() as $cp) {
-            $cpLines = ["### Checkpoint: {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
-            $hasData = false;
+            $cpLines  = ["### Checkpoint: {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
+            $hasData  = false;
+            $entryIdx = $this->entryIndex($cp);
 
             foreach ($value->getMetrics() as $metric) {
                 if (!$metric->isActive()) continue;
-                foreach ($cp->getMetricEntries() as $entry) {
-                    if ($entry->getMetric()->getId() === $metric->getId()) {
-                        $val     = $entry->getValue() ?? 'N/A';
-                        $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
-                        $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
-                        $cpLines[] = "  - {$metric->getName()}: {$val}{$unit}{$comment}";
-                        $hasData = true;
-                    }
+                $entry = $entryIdx[$metric->getId()] ?? null;
+                if ($entry) {
+                    $val     = $entry->getValue() ?? 'N/A';
+                    $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
+                    $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
+                    $cpLines[] = "  - {$metric->getName()}: {$val}{$unit}{$comment}";
+                    $hasData = true;
                 }
             }
 
@@ -287,25 +296,25 @@ PROMPT;
     private function buildAllMetricsHistory(Checkpoint $currentCheckpoint): string
     {
         $project = $currentCheckpoint->getProject();
-        $lines = [];
+        $lines   = [];
 
         foreach ($project->getValues() as $value) {
             $lines[] = "## Value: {$value->getName()}";
 
             foreach ($project->getCheckpoints() as $cp) {
-                $cpLines = ["  ### {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
-                $hasData = false;
+                $cpLines  = ["  ### {$cp->getTitle()} ({$cp->getDate()->format('d M Y')})"];
+                $hasData  = false;
+                $entryIdx = $this->entryIndex($cp);
 
                 foreach ($value->getMetrics() as $metric) {
                     if (!$metric->isActive()) continue;
-                    foreach ($cp->getMetricEntries() as $entry) {
-                        if ($entry->getMetric()->getId() === $metric->getId()) {
-                            $val     = $entry->getValue() ?? 'N/A';
-                            $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
-                            $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
-                            $cpLines[] = "    - {$metric->getName()}: {$val}{$unit}{$comment}";
-                            $hasData = true;
-                        }
+                    $entry = $entryIdx[$metric->getId()] ?? null;
+                    if ($entry) {
+                        $val     = $entry->getValue() ?? 'N/A';
+                        $unit    = $metric->getUnit() ? " {$metric->getUnit()}" : '';
+                        $comment = $entry->getComment() ? " — \"{$entry->getComment()}\"" : '';
+                        $cpLines[] = "    - {$metric->getName()}: {$val}{$unit}{$comment}";
+                        $hasData = true;
                     }
                 }
 
