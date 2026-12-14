@@ -23,10 +23,6 @@ services:
         arguments:
             $apiKey: '%env(ANTHROPIC_API_KEY)%'
 
-    App\Service\TeamsNotificationService:
-        arguments:
-            $appUrl: '%env(default::APP_URL)%'
-
     App\Doctrine\EncryptionSubscriber:
         arguments:
             $appSecret: '%env(APP_SECRET)%'

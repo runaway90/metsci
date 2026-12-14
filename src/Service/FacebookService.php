@@ -3,35 +3,31 @@
 namespace App\Service;
 
 use App\Entity\FacebookConfig;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class FacebookService
 {
     private const API_VERSION = 'v19.0';
 
+    public function __construct(private HttpClientInterface $http) {}
+
     public function post(string $message, FacebookConfig $cfg): bool
     {
         $pageId = $cfg->getPageId();
-        $url    = "https://graph.facebook.com/" . self::API_VERSION . "/{$pageId}/feed";
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query([
-                'message'      => $message,
-                'access_token' => $cfg->getPageAccessToken(),
-            ]),
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        $response = curl_exec($ch);
-        $code     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($code !== 200 || !$response) {
+        try {
+            $response = $this->http->request('POST', "https://graph.facebook.com/" . self::API_VERSION . "/{$pageId}/feed", [
+                'body'    => http_build_query(['message' => $message, 'access_token' => $cfg->getPageAccessToken()]),
+                'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
+                'timeout' => 10,
+            ]);
+            if ($response->getStatusCode() !== 200) {
+                return false;
+            }
+            $data = $response->toArray(false);
+            return isset($data['id']);
+        } catch (\Throwable) {
             return false;
         }
-        $data = json_decode($response, true);
-        return isset($data['id']);
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, FacebookConfig $cfg): void

@@ -3,10 +3,13 @@
 namespace App\Service;
 
 use App\Entity\InstagramConfig;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class InstagramService
 {
     private const API_VERSION = 'v19.0';
+
+    public function __construct(private HttpClientInterface $http) {}
 
     /**
      * Two-step Instagram Graph API publish:
@@ -15,9 +18,9 @@ class InstagramService
      */
     public function post(string $caption, InstagramConfig $cfg): bool
     {
-        $igUserId   = $cfg->getIgUserId();
-        $token      = $cfg->getPageAccessToken();
-        $imageUrl   = $cfg->getDefaultImageUrl();
+        $igUserId = $cfg->getIgUserId();
+        $token    = $cfg->getPageAccessToken();
+        $imageUrl = $cfg->getDefaultImageUrl();
 
         if (!$igUserId || !$token || !$imageUrl) {
             return false;
@@ -25,48 +28,32 @@ class InstagramService
 
         $base = "https://graph.facebook.com/" . self::API_VERSION;
 
-        // Step 1: create container
-        $ch = curl_init("{$base}/{$igUserId}/media");
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query([
-                'caption'      => $caption,
-                'image_url'    => $imageUrl,
-                'access_token' => $token,
-            ]),
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        $response = curl_exec($ch);
-        $code     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        try {
+            // Step 1: create container
+            $response = $this->http->request('POST', "{$base}/{$igUserId}/media", [
+                'body'    => http_build_query(['caption' => $caption, 'image_url' => $imageUrl, 'access_token' => $token]),
+                'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
+                'timeout' => 10,
+            ]);
+            if ($response->getStatusCode() !== 200) {
+                return false;
+            }
+            $containerId = $response->toArray(false)['id'] ?? null;
+            if (!$containerId) {
+                return false;
+            }
 
-        if ($code !== 200 || !$response) {
+            // Step 2: publish
+            $response = $this->http->request('POST', "{$base}/{$igUserId}/media_publish", [
+                'body'    => http_build_query(['creation_id' => $containerId, 'access_token' => $token]),
+                'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
+                'timeout' => 10,
+            ]);
+            $data = $response->toArray(false);
+            return $response->getStatusCode() === 200 && isset($data['id']);
+        } catch (\Throwable) {
             return false;
         }
-        $data        = json_decode($response, true);
-        $containerId = $data['id'] ?? null;
-        if (!$containerId) {
-            return false;
-        }
-
-        // Step 2: publish
-        $ch = curl_init("{$base}/{$igUserId}/media_publish");
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query([
-                'creation_id'  => $containerId,
-                'access_token' => $token,
-            ]),
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        $response = curl_exec($ch);
-        $code     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        $data = json_decode($response, true);
-        return $code === 200 && isset($data['id']);
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, InstagramConfig $cfg): void

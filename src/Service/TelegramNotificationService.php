@@ -3,34 +3,25 @@
 namespace App\Service;
 
 use App\Entity\TelegramConfig;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TelegramNotificationService
 {
+    public function __construct(private HttpClientInterface $http) {}
+
     public function send(string $chatId, string $text, TelegramConfig $cfg): bool
     {
         $token = $cfg->getBotToken();
-        $url   = "https://api.telegram.org/bot{$token}/sendMessage";
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-            CURLOPT_POSTFIELDS     => json_encode([
-                'chat_id'    => $chatId,
-                'text'       => $text,
-                'parse_mode' => 'HTML',
-            ]),
-            CURLOPT_TIMEOUT        => 8,
-        ]);
-        $response = curl_exec($ch);
-        curl_close($ch);
-
-        if (!$response) {
+        try {
+            $response = $this->http->request('POST', "https://api.telegram.org/bot{$token}/sendMessage", [
+                'json'    => ['chat_id' => $chatId, 'text' => $text, 'parse_mode' => 'HTML'],
+                'timeout' => 8,
+            ]);
+            $data = $response->toArray(false);
+            return ($data['ok'] ?? false) === true;
+        } catch (\Throwable) {
             return false;
         }
-        $data = json_decode($response, true);
-        return ($data['ok'] ?? false) === true;
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, string $chatId, TelegramConfig $cfg): void

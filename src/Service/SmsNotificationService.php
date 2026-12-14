@@ -3,31 +3,30 @@
 namespace App\Service;
 
 use App\Entity\SmsConfig;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class SmsNotificationService
 {
+    public function __construct(private HttpClientInterface $http) {}
+
     public function send(string $to, string $body, SmsConfig $cfg): bool
     {
         $sid = $cfg->getTwilioSid();
-        $url = "https://api.twilio.com/2010-04-01/Accounts/{$sid}/Messages.json";
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query([
-                'To'   => $to,
-                'From' => $cfg->getFromNumber(),
-                'Body' => $body,
-            ]),
-            CURLOPT_USERPWD        => "{$sid}:{$cfg->getTwilioToken()}",
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        return $code === 201;
+        try {
+            $response = $this->http->request('POST', "https://api.twilio.com/2010-04-01/Accounts/{$sid}/Messages.json", [
+                'auth_basic' => [$sid, $cfg->getTwilioToken()],
+                'body'       => http_build_query([
+                    'To'   => $to,
+                    'From' => $cfg->getFromNumber(),
+                    'Body' => $body,
+                ]),
+                'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
+                'timeout' => 10,
+            ]);
+            return $response->getStatusCode() === 201;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, array $phones, SmsConfig $cfg): void

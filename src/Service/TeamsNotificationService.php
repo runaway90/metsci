@@ -2,25 +2,24 @@
 
 namespace App\Service;
 
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
 class TeamsNotificationService
 {
-    public function __construct(private readonly string $appUrl = '') {}
+    public function __construct(private HttpClientInterface $http) {}
 
     public function send(string $webhookUrl, array $card): bool
     {
-        $ch = curl_init($webhookUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($card),
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-            CURLOPT_TIMEOUT        => 8,
-        ]);
-        curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        return $code >= 200 && $code < 300;
+        try {
+            $response = $this->http->request('POST', $webhookUrl, [
+                'json'    => $card,
+                'timeout' => 8,
+            ]);
+            $code = $response->getStatusCode();
+            return $code >= 200 && $code < 300;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, string $checkpointUrl, string $webhookUrl): void
@@ -75,13 +74,5 @@ class TeamsNotificationService
         ];
 
         $this->send($webhookUrl, $card);
-    }
-
-    public function buildCheckpointUrl(int $checkpointId): string
-    {
-        if (!$this->appUrl) {
-            return '';
-        }
-        return rtrim($this->appUrl, '/') . '/checkpoints/' . $checkpointId;
     }
 }

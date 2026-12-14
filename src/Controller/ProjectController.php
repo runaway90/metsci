@@ -21,6 +21,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[Route('/projects', name: 'project_')]
 class ProjectController extends AbstractController
@@ -190,47 +191,41 @@ class ProjectController extends AbstractController
     }
 
     #[Route('/{id}/jira-test', name: 'jira_test', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function jiraTest(Project $project, Request $request): JsonResponse
+    public function jiraTest(Project $project, Request $request, HttpClientInterface $http): JsonResponse
     {
         $this->denyAccessUnlessGranted('edit', $project);
         $d = json_decode($request->getContent(), true);
 
-        $url      = rtrim($d['jiraUrl'] ?? $project->getJira()->getUrl() ?? '', '/');
-        $email    = $d['jiraUserEmail'] ?? $project->getJira()->getUserEmail() ?? '';
-        $token    = $d['jiraApiToken'] ?? $project->getJira()->getApiToken() ?? '';
-        $projKey  = $d['jiraProjectKey'] ?? $project->getJira()->getProjectKey() ?? '';
+        $url     = rtrim($d['jiraUrl'] ?? $project->getJira()->getUrl() ?? '', '/');
+        $email   = $d['jiraUserEmail'] ?? $project->getJira()->getUserEmail() ?? '';
+        $token   = $d['jiraApiToken'] ?? $project->getJira()->getApiToken() ?? '';
+        $projKey = $d['jiraProjectKey'] ?? $project->getJira()->getProjectKey() ?? '';
 
         if (!$url || !$email || !$token) {
             return $this->json(['ok' => false, 'message' => 'URL, email and API token are required.'], 400);
         }
 
-        $ch = curl_init("{$url}/rest/api/3/project/{$projKey}");
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 8,
-            CURLOPT_HTTPHEADER     => ['Accept: application/json'],
-            CURLOPT_USERPWD        => "{$email}:{$token}",
-        ]);
-        $body = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err  = curl_error($ch);
-        curl_close($ch);
-
-        if ($err) {
-            return $this->json(['ok' => false, 'message' => "Connection error: {$err}"]);
+        try {
+            $response = $http->request('GET', "{$url}/rest/api/3/project/{$projKey}", [
+                'auth_basic' => [$email, $token],
+                'headers'    => ['Accept' => 'application/json'],
+                'timeout'    => 8,
+            ]);
+            $code = $response->getStatusCode();
+            if ($code === 200) {
+                $name = $response->toArray(false)['name'] ?? $projKey;
+                return $this->json(['ok' => true, 'message' => "Connected — project \"{$name}\" found."]);
+            }
+            if ($code === 401) {
+                return $this->json(['ok' => false, 'message' => 'Authentication failed. Check email and API token.']);
+            }
+            if ($code === 404) {
+                return $this->json(['ok' => false, 'message' => "Project key \"{$projKey}\" not found in Jira."]);
+            }
+            return $this->json(['ok' => false, 'message' => "Jira returned HTTP {$code}."]);
+        } catch (\Throwable) {
+            return $this->json(['ok' => false, 'message' => 'Connection error. Check the Jira URL.']);
         }
-        if ($code === 200) {
-            $data = json_decode($body, true);
-            $name = $data['name'] ?? $projKey;
-            return $this->json(['ok' => true, 'message' => "Connected — project \"{$name}\" found."]);
-        }
-        if ($code === 401) {
-            return $this->json(['ok' => false, 'message' => 'Authentication failed. Check email and API token.']);
-        }
-        if ($code === 404) {
-            return $this->json(['ok' => false, 'message' => "Project key \"{$projKey}\" not found in Jira."]);
-        }
-        return $this->json(['ok' => false, 'message' => "Jira returned HTTP {$code}."]);
     }
 
     #[Route('/{id}/analyze-trends', name: 'analyze_trends', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -250,7 +245,7 @@ class ProjectController extends AbstractController
     }
 
     #[Route('/{id}/jira-issue', name: 'jira_issue', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function createJiraIssue(Project $project, Request $request): JsonResponse
+    public function createJiraIssue(Project $project, Request $request, HttpClientInterface $http): JsonResponse
     {
         $this->denyAccessUnlessGranted('view', $project);
 
@@ -291,25 +286,18 @@ class ProjectController extends AbstractController
             ],
         ];
 
-        $ch = curl_init("{$jiraUrl}/rest/api/3/issue");
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($payload),
-            CURLOPT_HTTPHEADER     => ['Accept: application/json', 'Content-Type: application/json'],
-            CURLOPT_USERPWD        => "{$email}:{$token}",
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        $body = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err  = curl_error($ch);
-        curl_close($ch);
-
-        if ($err) {
-            return $this->json(['ok' => false, 'message' => "Connection error: {$err}"]);
+        try {
+            $response = $http->request('POST', "{$jiraUrl}/rest/api/3/issue", [
+                'auth_basic' => [$email, $token],
+                'json'       => $payload,
+                'headers'    => ['Accept' => 'application/json'],
+                'timeout'    => 10,
+            ]);
+            $code = $response->getStatusCode();
+            $data = $response->toArray(false);
+        } catch (\Throwable) {
+            return $this->json(['ok' => false, 'message' => 'Connection error. Check the Jira URL.']);
         }
-
-        $data = json_decode($body, true);
 
         if ($code === 201 && isset($data['key'])) {
             return $this->json([

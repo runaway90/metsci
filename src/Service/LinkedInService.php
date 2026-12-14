@@ -3,9 +3,12 @@
 namespace App\Service;
 
 use App\Entity\LinkedInConfig;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LinkedInService
 {
+    public function __construct(private HttpClientInterface $http) {}
+
     public function post(string $text, LinkedInConfig $cfg): bool
     {
         $orgId = $cfg->getOrganizationId();
@@ -15,37 +18,31 @@ class LinkedInService
             return false;
         }
 
-        $body = json_encode([
-            'author'         => "urn:li:organization:{$orgId}",
-            'lifecycleState' => 'PUBLISHED',
-            'specificContent' => [
-                'com.linkedin.ugc.ShareContent' => [
-                    'shareCommentary'    => ['text' => $text],
-                    'shareMediaCategory' => 'NONE',
+        try {
+            $response = $this->http->request('POST', 'https://api.linkedin.com/v2/ugcPosts', [
+                'json'    => [
+                    'author'          => "urn:li:organization:{$orgId}",
+                    'lifecycleState'  => 'PUBLISHED',
+                    'specificContent' => [
+                        'com.linkedin.ugc.ShareContent' => [
+                            'shareCommentary'    => ['text' => $text],
+                            'shareMediaCategory' => 'NONE',
+                        ],
+                    ],
+                    'visibility' => [
+                        'com.linkedin.ugc.MemberNetworkVisibility' => 'PUBLIC',
+                    ],
                 ],
-            ],
-            'visibility' => [
-                'com.linkedin.ugc.MemberNetworkVisibility' => 'PUBLIC',
-            ],
-        ]);
-
-        $ch = curl_init('https://api.linkedin.com/v2/ugcPosts');
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $body,
-            CURLOPT_HTTPHEADER     => [
-                'Authorization: Bearer ' . $token,
-                'Content-Type: application/json',
-                'X-Restli-Protocol-Version: 2.0.0',
-            ],
-            CURLOPT_TIMEOUT        => 10,
-        ]);
-        $response = curl_exec($ch);
-        $code     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        return $code === 201;
+                'headers' => [
+                    'Authorization'              => 'Bearer ' . $token,
+                    'X-Restli-Protocol-Version'  => '2.0.0',
+                ],
+                'timeout' => 10,
+            ]);
+            return $response->getStatusCode() === 201;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function notifyCheckpointCreated(string $projectTitle, string $checkpointTitle, string $date, LinkedInConfig $cfg): void
