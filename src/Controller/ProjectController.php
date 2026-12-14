@@ -9,6 +9,7 @@ use App\Repository\ProjectRepository;
 use App\Repository\SmtpConfigRepository;
 use App\Repository\UserRepository;
 use App\Service\ClaudeAnalysisService;
+use App\Service\PromptDefaults;
 use App\Service\TeamsNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,6 +20,7 @@ use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -76,8 +78,8 @@ class ProjectController extends AbstractController
 
         return $this->render('project/show.html.twig', [
             'project'            => $project,
-            'defaultPerValue'    => ClaudeAnalysisService::DEFAULT_PER_VALUE_PROMPT,
-            'defaultCross'       => ClaudeAnalysisService::DEFAULT_CROSS_CUTTING_PROMPT,
+            'defaultPerValue'    => PromptDefaults::PER_VALUE,
+            'defaultCross'       => PromptDefaults::CROSS_CUTTING,
         ]);
     }
 
@@ -229,8 +231,13 @@ class ProjectController extends AbstractController
     }
 
     #[Route('/{id}/analyze-trends', name: 'analyze_trends', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function analyzeTrends(Project $project, EntityManagerInterface $em, ClaudeAnalysisService $claude): JsonResponse
+    public function analyzeTrends(Project $project, EntityManagerInterface $em, ClaudeAnalysisService $claude, RateLimiterFactory $aiCallsLimiter): JsonResponse
     {
+        $limiter = $aiCallsLimiter->create($this->getUser()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            return $this->json(['error' => 'Too many requests. Please wait before running another analysis.'], 429);
+        }
+
         $this->denyAccessUnlessGranted('edit', $project);
 
         $result = $claude->analyzeProjectTrends($project);

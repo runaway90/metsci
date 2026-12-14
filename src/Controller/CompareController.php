@@ -269,71 +269,13 @@ class CompareController extends AbstractController
         array $metricRows,
         array $analysis
     ): string {
-        $fromLabel    = $from ? "{$from->getTitle()} ({$from->getDate()->format('d M Y')})" : '—';
-        $toLabel      = $to   ? "{$to->getTitle()} ({$to->getDate()->format('d M Y')})"     : '—';
-        $generatedAt  = date('d M Y, H:i');
-
-        $metricsHtml = '';
-        foreach ($metricRows as $m) {
-            $delta = $m['delta'] !== null
-                ? sprintf('%+.4g%s (%+.1f%%)', $m['delta'], $m['unit'] ? ' '.$m['unit'] : '', $m['deltaPercent'] ?? 0)
-                : '—';
-            $fv = $m['fromValue'] !== null ? $m['fromValue'] . ($m['unit'] ? ' '.$m['unit'] : '') : '—';
-            $tv = $m['toValue']   !== null ? $m['toValue']   . ($m['unit'] ? ' '.$m['unit'] : '') : '—';
-            $metricsHtml .= "<tr><td style='padding:5px 10px;border-bottom:1px solid #f1f5f9;'>{$m['name']}</td>"
-                . "<td style='padding:5px 10px;border-bottom:1px solid #f1f5f9;'>{$fv}</td>"
-                . "<td style='padding:5px 10px;border-bottom:1px solid #f1f5f9;'>{$tv}</td>"
-                . "<td style='padding:5px 10px;border-bottom:1px solid #f1f5f9;font-weight:bold;'>{$delta}</td></tr>";
-        }
-
-        $listHtml = fn(array $items, string $color) =>
-            '<ul style="margin:4px 0 0;padding-left:18px;color:'.$color.';">'
-            . implode('', array_map(fn($i) => "<li style='margin-bottom:3px;font-size:13px;'>$i</li>", (array) $items))
-            . '</ul>';
-
-        return <<<HTML
-<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;color:#1e293b;max-width:640px;margin:0 auto;">
-<div style="background:#4f46e5;padding:20px 28px;border-radius:8px 8px 0 0;">
-  <p style="color:rgba(255,255,255,.7);font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px">MetSci · Checkpoint Analysis</p>
-  <h1 style="color:white;font-size:20px;margin:0;">{$projectTitle}</h1>
-</div>
-<div style="border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;padding:24px 28px;">
-  <p style="font-size:13px;color:#64748b;margin:0 0 20px;">
-    Comparing <strong style="color:#1e293b;">{$fromLabel}</strong>
-    &nbsp;→&nbsp;
-    <strong style="color:#1e293b;">{$toLabel}</strong>
-  </p>
-
-  <h3 style="font-size:13px;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px;">Metrics</h3>
-  <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;">
-    <thead>
-      <tr style="background:#f8fafc;">
-        <th style="padding:6px 10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">Metric</th>
-        <th style="padding:6px 10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">A</th>
-        <th style="padding:6px 10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">B</th>
-        <th style="padding:6px 10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">Change</th>
-      </tr>
-    </thead>
-    <tbody>{$metricsHtml}</tbody>
-  </table>
-
-  <h3 style="font-size:13px;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px;">AI Analysis</h3>
-  <p style="font-size:14px;line-height:1.6;color:#334155;margin:0 0 16px;">{$analysis['summary']}</p>
-
-  <p style="font-size:12px;font-weight:bold;color:#16a34a;margin:0 0 4px;">↑ Highlights</p>
-  {$listHtml((array) ($analysis['highlights'] ?? []), '#166534')}
-
-  <p style="font-size:12px;font-weight:bold;color:#dc2626;margin:16px 0 4px;">⚠ Concerns</p>
-  {$listHtml((array) ($analysis['concerns'] ?? []), '#991b1b')}
-
-  <p style="font-size:12px;font-weight:bold;color:#4f46e5;margin:16px 0 4px;">→ Recommendations</p>
-  {$listHtml((array) ($analysis['recommendations'] ?? []), '#3730a3')}
-
-  <p style="font-size:11px;color:#94a3b8;margin:24px 0 0;border-top:1px solid #f1f5f9;padding-top:16px;">
-    Sent by MetSci · Generated {$generatedAt}
-  </p>
-</div>
-</body></html>
-HTML;
+        return $this->renderView('email/checkpoint_analysis.html.twig', [
+            'project_title' => $projectTitle,
+            'from_label'    => $from ? "{$from->getTitle()} ({$from->getDate()->format('d M Y')})" : '—',
+            'to_label'      => $to   ? "{$to->getTitle()} ({$to->getDate()->format('d M Y')})"     : '—',
+            'generated_at'  => date('d M Y, H:i'),
+            'metrics'       => $metricRows,
+            'analysis'      => $analysis,
+        ]);
     }
 }

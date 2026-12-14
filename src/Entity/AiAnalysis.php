@@ -10,14 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'ai_analyses')]
 class AiAnalysis
 {
-    public const TYPE_PER_VALUE = 'per_value';
-    public const TYPE_CROSS_CUTTING = 'cross_cutting';
-
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_PROCESSING = 'processing';
-    public const STATUS_DONE = 'done';
-    public const STATUS_FAILED = 'failed';
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -35,7 +27,7 @@ class AiAnalysis
     private ?ProjectValue $projectValue = null;
 
     #[ORM\Column(length: 50)]
-    private string $status = self::STATUS_PENDING;
+    private string $status = 'pending';
 
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $result = null;

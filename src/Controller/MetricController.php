@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/projects/{projectId}/values/{valueId}/metrics', name: 'metric_')]
@@ -38,8 +39,13 @@ class MetricController extends AbstractController
     }
 
     #[Route('/{id}/analyze', name: 'analyze', methods: ['POST'])]
-    public function analyze(int $valueId, Metric $metric, EntityManagerInterface $em, ClaudeAnalysisService $claude): JsonResponse
+    public function analyze(int $valueId, Metric $metric, EntityManagerInterface $em, ClaudeAnalysisService $claude, RateLimiterFactory $aiCallsLimiter): JsonResponse
     {
+        $limiter = $aiCallsLimiter->create($this->getUser()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            return $this->json(['error' => 'Too many requests. Please wait before running another analysis.'], 429);
+        }
+
         $this->denyAccessUnlessGranted('edit', $metric->getProjectValue()->getProject());
 
         $result = $claude->analyzeMetric($metric);

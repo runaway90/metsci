@@ -4,6 +4,8 @@ namespace App\MessageHandler;
 
 use App\Entity\AiAnalysis;
 use App\Entity\Checkpoint;
+use App\Enum\AiAnalysisStatus;
+use App\Enum\AiAnalysisType;
 use App\Message\AnalyzeCheckpointMessage;
 use App\Repository\CheckpointRepository;
 use App\Service\ClaudeAnalysisService;
@@ -43,59 +45,72 @@ class AnalyzeCheckpointHandler
         foreach ($checkpoint->getProject()->getValues() as $value) {
             $analysis = new AiAnalysis();
             $analysis->setCheckpoint($checkpoint);
-            $analysis->setType(AiAnalysis::TYPE_PER_VALUE);
+            $analysis->setType(AiAnalysisType::PerValue->value);
             $analysis->setProjectValue($value);
-            $analysis->setStatus(AiAnalysis::STATUS_PROCESSING);
+            $analysis->setStatus(AiAnalysisStatus::Processing->value);
             $this->em->persist($analysis);
             $perValueJobs[] = [$analysis, $value];
         }
 
         $crossAnalysis = new AiAnalysis();
         $crossAnalysis->setCheckpoint($checkpoint);
-        $crossAnalysis->setType(AiAnalysis::TYPE_CROSS_CUTTING);
-        $crossAnalysis->setStatus(AiAnalysis::STATUS_PROCESSING);
+        $crossAnalysis->setType(AiAnalysisType::CrossCutting->value);
+        $crossAnalysis->setStatus(AiAnalysisStatus::Processing->value);
         $this->em->persist($crossAnalysis);
 
         $this->em->flush();
 
-        // Per-value analyses — flush after each result for resilience
-        foreach ($perValueJobs as [$analysis, $value]) {
-            try {
-                $result = $this->claude->analyzePerValue($checkpoint, $value);
-                $analysis->setResult($result);
-                $analysis->setStatus(AiAnalysis::STATUS_DONE);
-                $analysis->setCompletedAt(new \DateTimeImmutable());
-            } catch (\Throwable $e) {
-                $analysis->setStatus(AiAnalysis::STATUS_FAILED);
-                $analysis->setErrorMessage($e->getMessage());
-            }
-            $this->em->flush();
-        }
+        $allAnalyses = array_merge(array_column($perValueJobs, 0), [$crossAnalysis]);
 
-        // Cross-cutting analysis
         try {
-            $result = $this->claude->analyzeCrossCutting($checkpoint);
-            $crossAnalysis->setResult($result);
-            $crossAnalysis->setStatus(AiAnalysis::STATUS_DONE);
-            $crossAnalysis->setCompletedAt(new \DateTimeImmutable());
-        } catch (\Throwable $e) {
-            $crossAnalysis->setStatus(AiAnalysis::STATUS_FAILED);
-            $crossAnalysis->setErrorMessage($e->getMessage());
-        }
+            // Per-value analyses — flush after each result for resilience
+            foreach ($perValueJobs as [$analysis, $value]) {
+                try {
+                    $result = $this->claude->analyzePerValue($checkpoint, $value);
+                    $analysis->setResult($result);
+                    $analysis->setStatus(AiAnalysisStatus::Done->value);
+                    $analysis->setCompletedAt(new \DateTimeImmutable());
+                } catch (\Throwable $e) {
+                    $analysis->setStatus(AiAnalysisStatus::Failed->value);
+                    $analysis->setErrorMessage($e->getMessage());
+                }
+                $this->em->flush();
+            }
 
-        $checkpoint->setStatus('done');
-        $this->em->flush();
+            // Cross-cutting analysis
+            try {
+                $result = $this->claude->analyzeCrossCutting($checkpoint);
+                $crossAnalysis->setResult($result);
+                $crossAnalysis->setStatus(AiAnalysisStatus::Done->value);
+                $crossAnalysis->setCompletedAt(new \DateTimeImmutable());
+            } catch (\Throwable $e) {
+                $crossAnalysis->setStatus(AiAnalysisStatus::Failed->value);
+                $crossAnalysis->setErrorMessage($e->getMessage());
+            }
 
-        $highlights = [];
-        foreach ($checkpoint->getAnalyses() as $a) {
-            if ($a->getStatus() === AiAnalysis::STATUS_DONE && $a->getResult()) {
-                foreach ($a->getResult() as $key => $text) {
-                    $highlights[] = ['label' => ucwords(str_replace('_', ' ', $key)), 'text' => $text];
-                    if (count($highlights) >= 3) break 2;
+            $checkpoint->setStatus('done');
+            $this->em->flush();
+
+            $highlights = [];
+            foreach ($checkpoint->getAnalyses() as $a) {
+                if ($a->getStatus() === AiAnalysisStatus::Done->value && $a->getResult()) {
+                    foreach ($a->getResult() as $key => $text) {
+                        $highlights[] = ['label' => ucwords(str_replace('_', ' ', $key)), 'text' => $text];
+                        if (count($highlights) >= 3) break 2;
+                    }
                 }
             }
-        }
 
-        $this->dispatcher->notifyAnalysisDone($checkpoint, $highlights);
+            $this->dispatcher->notifyAnalysisDone($checkpoint, $highlights);
+        } catch (\Throwable $e) {
+            foreach ($allAnalyses as $a) {
+                if ($a->getStatus() === AiAnalysisStatus::Processing->value) {
+                    $a->setStatus(AiAnalysisStatus::Failed->value);
+                    $a->setErrorMessage('Handler interrupted: ' . get_class($e));
+                }
+            }
+            try { $this->em->flush(); } catch (\Throwable) {}
+            throw $e;
+        }
     }
 }

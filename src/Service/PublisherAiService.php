@@ -4,6 +4,8 @@ namespace App\Service;
 
 use App\Entity\Checkpoint;
 use App\Entity\Project;
+use App\Enum\AiAnalysisStatus;
+use App\Enum\AiAnalysisType;
 
 class PublisherAiService
 {
@@ -70,9 +72,9 @@ PROMPT;
                 $lines[] = "- {$metric->getName()}: {$val}{$unit}";
             }
             foreach ($checkpoint->getAnalyses() as $analysis) {
-                if ($analysis->getStatus() === 'done' && $analysis->getResult()) {
+                if ($analysis->getStatus() === AiAnalysisStatus::Done->value && $analysis->getResult()) {
                     $result = $analysis->getResult();
-                    if ($analysis->getType() === 'cross_cutting' && isset($result['scientific_value'])) {
+                    if ($analysis->getType() === AiAnalysisType::CrossCutting->value && isset($result['scientific_value'])) {
                         $lines[] = '';
                         $lines[] = '### AI Analysis';
                         $lines[] = $result['scientific_value'];
@@ -140,13 +142,13 @@ PROMPT;
 
         foreach ($project->getCheckpoints() as $cp) {
             foreach ($cp->getAnalyses() as $analysis) {
-                if ($analysis->getStatus() !== 'done' || !$analysis->getResult()) {
+                if ($analysis->getStatus() !== AiAnalysisStatus::Done->value || !$analysis->getResult()) {
                     continue;
                 }
                 $result  = $analysis->getResult();
                 $cpTitle = $cp->getTitle();
 
-                if ($analysis->getType() === 'cross_cutting') {
+                if ($analysis->getType() === AiAnalysisType::CrossCutting->value) {
                     foreach (['scientific_value', 'key_trends', 'overall_assessment'] as $key) {
                         if (!empty($result[$key])) {
                             $label   = ucwords(str_replace('_', ' ', $key));
