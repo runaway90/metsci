@@ -1,5 +1,5 @@
 # ── Dev ───────────────────────────────────────────────────────────────────────
-FROM php:8.2-cli AS dev
+FROM php:8.4-cli AS dev
 
 RUN apt-get update && apt-get install -y \
     git unzip libpq-dev libxml2-dev libicu-dev libzip-dev \
@@ -58,7 +58,7 @@ RUN npm run build
 
 
 # ── Production ────────────────────────────────────────────────────────────────
-FROM php:8.2-fpm AS prod
+FROM php:8.4-fpm AS prod
 
 # System packages: nginx, supervisor, same PHP extensions as dev
 RUN apt-get update && apt-get install -y --no-install-recommends \

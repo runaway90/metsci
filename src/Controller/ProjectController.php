@@ -2,9 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Metric;
 use App\Entity\Project;
+use App\Entity\ProjectValue;
 use App\Repository\ProjectRepository;
 use App\Service\ClaudeAnalysisService;
+use App\Service\ProjectTemplates;
 use App\Service\PromptDefaults;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -51,13 +54,36 @@ class ProjectController extends AbstractController
             }
 
             $em->persist($project);
+
+            $templateKey = $request->request->get('template', '');
+            if ($templateKey && ($tpl = ProjectTemplates::get($templateKey))) {
+                foreach ($tpl['values'] as $valueData) {
+                    $pv = new ProjectValue();
+                    $pv->setProject($project);
+                    $pv->setName($valueData['name']);
+                    $em->persist($pv);
+
+                    foreach ($valueData['metrics'] as $metricData) {
+                        $m = new Metric();
+                        $m->setProjectValue($pv);
+                        $m->setName($metricData['name']);
+                        $m->setUnit($metricData['unit'] ?? null);
+                        $m->setTarget($metricData['target'] ?? null);
+                        $m->setTargetDirection($metricData['direction'] ?? 'up');
+                        $em->persist($m);
+                    }
+                }
+            }
+
             $em->flush();
 
             $this->addFlash('success', 'Project created.');
             return $this->redirectToRoute('project_show', ['id' => $project->getId()]);
         }
 
-        return $this->render('project/new.html.twig');
+        return $this->render('project/new.html.twig', [
+            'templates' => ProjectTemplates::all(),
+        ]);
     }
 
     #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]

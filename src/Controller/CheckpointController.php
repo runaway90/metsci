@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Checkpoint;
 use App\Entity\Project;
 use App\Message\AnalyzeCheckpointMessage;
+use App\Repository\CheckpointCommentRepository;
 use App\Service\NotificationDispatcher;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -54,11 +55,14 @@ class CheckpointController extends AbstractController
     }
 
     #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
-    public function show(Checkpoint $checkpoint): Response
+    public function show(Checkpoint $checkpoint, CheckpointCommentRepository $commentRepo): Response
     {
         $this->denyAccessUnlessGranted('edit', $checkpoint->getProject());
 
-        return $this->render('checkpoint/show.html.twig', ['checkpoint' => $checkpoint]);
+        return $this->render('checkpoint/show.html.twig', [
+            'checkpoint' => $checkpoint,
+            'comments'   => $commentRepo->findByCheckpoint($checkpoint),
+        ]);
     }
 
     #[Route('/{id}/analyze', name: 'analyze', methods: ['POST'])]

@@ -10,6 +10,31 @@
 {% block content %}
 <div class="max-w-2xl">
     <form method="post" class="space-y-5">
+
+        {# Template picker #}
+        <div class="card p-6">
+            <h2 class="font-semibold text-slate-800 mb-1">Start from a template</h2>
+            <p class="text-xs text-slate-400 mb-4">Choose a template to pre-fill measurement areas and metrics, or start blank.</p>
+            <div class="grid grid-cols-5 gap-2">
+                <label class="template-option cursor-pointer" data-template="">
+                    <input type="radio" name="template" value="" class="sr-only" checked>
+                    <div class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-transparent bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 transition-all text-center template-card selected">
+                        <span class="text-xl">📋</span>
+                        <span class="text-xs font-medium text-slate-600">Blank</span>
+                    </div>
+                </label>
+                {% for key, tpl in templates %}
+                <label class="template-option cursor-pointer" data-template="{{ key }}">
+                    <input type="radio" name="template" value="{{ key }}" class="sr-only">
+                    <div class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-transparent bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 transition-all text-center template-card">
+                        <span class="text-xl">{{ tpl.icon }}</span>
+                        <span class="text-xs font-medium text-slate-600">{{ tpl.label }}</span>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
         <div class="card p-6 space-y-5">
             <h2 class="font-semibold text-slate-800">Project details</h2>
 
@@ -46,4 +71,21 @@
         </div>
     </form>
 </div>
+
+<script>
+document.querySelectorAll('.template-option').forEach(label => {
+    label.addEventListener('click', () => {
+        document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected', '!border-indigo-500', '!bg-indigo-50'))
+        const card = label.querySelector('.template-card')
+        card.classList.add('selected', '!border-indigo-500', '!bg-indigo-50')
+    })
+})
+</script>
+
+<style>
+.template-card.selected {
+    border-color: rgb(99 102 241);
+    background-color: rgb(238 242 255);
+}
+</style>
 {% endblock %}

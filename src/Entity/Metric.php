@@ -40,6 +40,12 @@ class Metric
     #[ORM\Column]
     private \DateTimeImmutable $addedAt;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 4, nullable: true)]
+    private ?string $target = null;
+
+    #[ORM\Column(length: 10)]
+    private string $targetDirection = 'up';
+
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $metricAnalysis = null;
 
@@ -86,6 +92,18 @@ class Metric
     public function setAddedAtCheckpoint(?Checkpoint $checkpoint): static { $this->addedAtCheckpoint = $checkpoint; return $this; }
 
     public function getEntries(): Collection { return $this->entries; }
+
+    public function getTarget(): ?float { return $this->target !== null ? (float) $this->target : null; }
+    public function setTarget(?float $t): static { $this->target = $t !== null ? (string) $t : null; return $this; }
+
+    public function getTargetDirection(): string { return $this->targetDirection; }
+    public function setTargetDirection(string $d): static { $this->targetDirection = $d; return $this; }
+
+    public function getTargetProgress(?float $current): ?float
+    {
+        if ($this->target === null || $current === null || (float)$this->target == 0) return null;
+        return round(($current / (float)$this->target) * 100, 1);
+    }
 
     public function getMetricAnalysis(): ?array { return $this->metricAnalysis; }
     public function setMetricAnalysis(?array $a): static { $this->metricAnalysis = $a; return $this; }

@@ -334,3 +334,52 @@ WHERE c.project = :project
 - `users`: `password` → nullable; добавлены `google_id`, `github_id` (unique)
 - `projects`: добавлены `is_public` (bool default false), `slug` (varchar unique nullable)
 - Новые таблицы: `api_tokens`, `webhooks`
+
+---
+
+## Пункт 10 — Целевые значения метрик, 2FA, шаблоны проектов, комментарии к чекпоинтам
+
+### 1. Целевые значения метрик
+- `src/Entity/Metric.php` — добавлены поля `target` (`DECIMAL(15,4)` nullable) и `targetDirection` (`VARCHAR(10)`, default `'up'`)
+- `getTargetProgress(?float $current): ?float` — возвращает `%` достижения цели
+- Значения хранятся как строка, возвращаются как float через `getTarget()`
+
+### 2. TOTP двухфакторная аутентификация
+Пакеты: `scheb/2fa-bundle`, `scheb/2fa-totp`, `endroid/qr-code`
+- `src/Entity/User.php` — добавлено поле `totpSecret` (nullable); реализован интерфейс `TwoFactorInterface`:
+  - `isTotpAuthenticationEnabled()`, `getTotpAuthenticationUsername()`, `getTotpAuthenticationConfiguration()`
+- `config/packages/scheb_2fa.yaml` — TOTP включён, issuer `MetSci`, кастомный шаблон `security/2fa.html.twig`
+- `config/packages/security.yaml` — в `main` firewall добавлен блок `two_factor`; путь `/2fa` доступен через `IS_AUTHENTICATED_2FA_IN_PROGRESS`
+- `src/Controller/TwoFactorController.php` — `/settings/2fa`:
+  - `GET /settings/2fa` — показывает статус + QR для новых пользователей
+  - `GET /settings/2fa/qr` — возвращает SVG QR-код (endroid/qr-code Builder)
+  - `POST /settings/2fa/enable` — проверяет TOTP-код и сохраняет секрет
+  - `POST /settings/2fa/disable` — проверяет текущий код и удаляет секрет
+- `templates/security/2fa.html.twig` — форма ввода кода при входе
+- `templates/settings/2fa.html.twig` — страница настройки: QR + ручной ключ + включение/выключение
+- Ссылка «2FA» + индикатор состояния в нижней части sidebar
+
+### 3. Шаблоны проектов
+- `src/Service/ProjectTemplates.php` — 4 шаблона: `phd`, `clinical`, `software`, `agro`; каждый содержит массив `values` с метриками (имя, единица, цель, направление)
+- `src/Controller/ProjectController.php::new()` — при POST считывает `template`, создаёт `ProjectValue` + `Metric` по шаблону
+- `templates/project/new.html.twig` — сетка из 5 карточек (Blank + 4 шаблона) с JS-подсветкой выбранного
+
+### 4. Комментарии к чекпоинтам
+- `src/Entity/CheckpointComment.php` — поля: `checkpoint` (ManyToOne CASCADE), `author` (User), `content` (TEXT), `createdAt`
+- `src/Repository/CheckpointCommentRepository.php` — `findByCheckpoint()` (ORDER BY createdAt ASC)
+- `src/Controller/CheckpointCommentController.php` — JSON API:
+  - `POST /checkpoints/{id}/comments` — создать (валидация длины ≤2000)
+  - `DELETE /checkpoints/{id}/comments/{id}` — удалить (только автор или менеджер проекта)
+- `src/Controller/CheckpointController.php::show()` — передаёт `comments` в шаблон
+- `templates/checkpoint/show.html.twig` — панель комментариев: список + форма ввода через `<textarea>` (Enter = отправить, Shift+Enter = перенос); live добавление/удаление через fetch без перезагрузки страницы
+
+### 5. Миграция
+`migrations/Version20261214000003.php`:
+- `metrics`: добавлены `target NUMERIC(15,4)`, `target_direction VARCHAR(10) DEFAULT 'up'`
+- `users`: добавлено `totp_secret VARCHAR(255)`
+- Новая таблица `checkpoint_comments` с FK на `checkpoints` (CASCADE) и `users`
+
+### 6. Переход на PHP 8.4 в Docker
+Пакеты `scheb/2fa-bundle` и `endroid/qr-code` требуют PHP ≥8.4. Обновлены Docker-образы:
+- `Dockerfile` — `php:8.2-cli` → `php:8.4-cli` (dev stage), `php:8.2-fpm` → `php:8.4-fpm` (prod stage)
+- Перестроены контейнеры `web` и `worker`
