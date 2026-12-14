@@ -33,13 +33,13 @@
     </button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="notifications">
         Notifications
-        {% if project.notifyEnabled %}
+        {% if project.email.isEnabled() %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-emerald-100 text-emerald-600 rounded font-semibold">On</span>
         {% endif %}
     </button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="integrations">
         Integrations
-        {% if project.jiraEnabled %}
+        {% if project.jira.enabled %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-emerald-100 text-emerald-600 rounded font-semibold">On</span>
         {% endif %}
     </button>
@@ -230,23 +230,23 @@
                      projectDescription:         project.description ?? '',
                      managerName:                project.manager.fullName,
                      managerEmail:               project.manager.email,
-                     notifyEnabled:              project.notifyEnabled,
-                     notifyEmails:               project.notifyEmails ?? [],
-                     notifyOnCheckpoint:         project.notifyOnCheckpoint,
-                     notifyOnAnalysis:           project.notifyOnAnalysis,
-                     notifySubjectPrefix:        project.notifySubjectPrefix ?? '[MetSci]',
-                     notifyCustomMessage:        project.notifyCustomMessage ?? '',
-                     notifyCustomFooter:         project.notifyCustomFooter ?? '',
-                     notifyIncludeProjectInfo:   project.notifyIncludeProjectInfo,
-                     notifyIncludeManagerInfo:   project.notifyIncludeManagerInfo,
-                     smsEnabled:                 project.smsEnabled,
-                     smsPhones:                  project.smsPhones ?? [],
-                     smsOnCheckpoint:            project.smsOnCheckpoint,
-                     smsOnAnalysis:              project.smsOnAnalysis,
-                     telegramEnabled:            project.telegramEnabled,
-                     telegramChatId:             project.telegramChatId ?? '',
-                     telegramOnCheckpoint:       project.telegramOnCheckpoint,
-                     telegramOnAnalysis:         project.telegramOnAnalysis,
+                     notifyEnabled:              project.email.enabled,
+                     notifyEmails:               project.email.emails ?? [],
+                     notifyOnCheckpoint:         project.email.onCheckpoint,
+                     notifyOnAnalysis:           project.email.onAnalysis,
+                     notifySubjectPrefix:        project.email.subjectPrefix ?? '[MetSci]',
+                     notifyCustomMessage:        project.email.customMessage ?? '',
+                     notifyCustomFooter:         project.email.customFooter ?? '',
+                     notifyIncludeProjectInfo:   project.email.includeProjectInfo,
+                     notifyIncludeManagerInfo:   project.email.includeManagerInfo,
+                     smsEnabled:                 project.sms.enabled,
+                     smsPhones:                  project.sms.phones ?? [],
+                     smsOnCheckpoint:            project.sms.onCheckpoint,
+                     smsOnAnalysis:              project.sms.onAnalysis,
+                     telegramEnabled:            project.telegram.enabled,
+                     telegramChatId:             project.telegram.chatId ?? '',
+                     telegramOnCheckpoint:       project.telegram.onCheckpoint,
+                     telegramOnAnalysis:         project.telegram.onAnalysis,
                      saveUrl:                    path('project_settings_save', {id: project.id})
                  }|json_encode }}">
             </div>
@@ -264,15 +264,15 @@
         <div class="card overflow-hidden">
             <div data-vue-component="ProjectIntegrations"
                  data-props="{{ {
-                     jiraEnabled:             project.jiraEnabled,
-                     jiraUrl:                 project.jiraUrl,
-                     jiraProjectKey:          project.jiraProjectKey,
-                     jiraUserEmail:           project.jiraUserEmail,
-                     hasJiraToken:            project.jiraApiToken is not null,
-                     teamsEnabled:            project.teamsEnabled,
-                     teamsWebhookUrl:         project.teamsWebhookUrl,
-                     teamsNotifyOnCheckpoint: project.teamsNotifyOnCheckpoint,
-                     teamsNotifyOnAnalysis:   project.teamsNotifyOnAnalysis,
+                     jiraEnabled:             project.jira.enabled,
+                     jiraUrl:                 project.jira.url,
+                     jiraProjectKey:          project.jira.projectKey,
+                     jiraUserEmail:           project.jira.userEmail,
+                     hasJiraToken:            project.jira.apiToken is not null,
+                     teamsEnabled:            project.teams.enabled,
+                     teamsWebhookUrl:         project.teams.webhookUrl,
+                     teamsNotifyOnCheckpoint: project.teams.notifyOnCheckpoint,
+                     teamsNotifyOnAnalysis:   project.teams.notifyOnAnalysis,
                      facebookEnabled:         project.facebookEnabled,
                      instagramEnabled:        project.instagramEnabled,
                      linkedinEnabled:         project.linkedinEnabled,
