@@ -383,3 +383,70 @@ WHERE c.project = :project
 Пакеты `scheb/2fa-bundle` и `endroid/qr-code` требуют PHP ≥8.4. Обновлены Docker-образы:
 - `Dockerfile` — `php:8.2-cli` → `php:8.4-cli` (dev stage), `php:8.2-fpm` → `php:8.4-fpm` (prod stage)
 - Перестроены контейнеры `web` и `worker`
+
+---
+
+## Пункт 11 — REST API v1, Redis cache, webhook delivery history, CSV import, scheduler reminders (коммит 6e664ba)
+
+### 1. REST API v1
+
+**Projects** (`src/Controller/Api/V1/ProjectApiController.php`):
+- `GET /api/v1/projects` — постраничный список (`{data, meta}`)
+- `PATCH /api/v1/projects/{id}` — обновление title / description / charter / dates
+- `DELETE /api/v1/projects/{id}` — удаление проекта
+- `GET /api/v1/projects/{id}/checkpoints` — чекпоинты проекта (сортировка DESC)
+- `POST /api/v1/projects/{id}/checkpoints` — создать чекпоинт
+
+**Checkpoints** (`src/Controller/Api/V1/CheckpointApiController.php`):
+- `PATCH /api/v1/checkpoints/{id}` — обновление title / notes / date
+- `DELETE /api/v1/checkpoints/{id}` — удаление
+
+**Metrics** (`src/Controller/Api/V1/MetricApiController.php`):
+- `GET /api/v1/projects/{id}/metrics` — список активных метрик
+- `GET /api/v1/metrics/{id}` — одна метрика
+- `PATCH /api/v1/metrics/{id}` — name / unit / target / direction / isActive
+- `GET /api/v1/checkpoints/{id}/entries` — записи метрик
+- `PUT /api/v1/checkpoints/{id}/entries` — bulk-сохранение записей
+- `POST /api/v1/checkpoints/{id}/import-csv` — импорт из CSV (колонки: `metric,value,comment`)
+
+### 2. Redis cache
+- `config/packages/cache.yaml` — пул `cache.analysis` (TTL 3600) и `cache.project_list` (TTL 300)
+- `DashboardController::charts()` — результат оборачивается в `$cache->get()` с TTL 300 с; ключ `dashboard_charts_{userId}`
+
+### 3. Webhook delivery history + retry
+- `src/Entity/WebhookDelivery.php` — поля: webhook, event, httpStatus, success, errorMessage, attempt, createdAt; индекс по (webhook_id, created_at)
+- `src/Repository/WebhookDeliveryRepository.php` — `findRecentByWebhook(limit=20)`
+- `src/MessageHandler/WebhookDeliveryHandler.php` — логирует каждую попытку, retry до 3 раз с задержками 60 с → 300 с через `DelayStamp`
+- `migrations/Version20261215000001.php` — создаёт таблицу `webhook_deliveries` с FK CASCADE
+- `GET /settings/api/webhooks/{id}/deliveries` — JSON-эндпоинт (последние 20 доставок)
+- `templates/settings/api.html.twig` — кнопка «History» на каждом webhook: раскрывает таблицу доставок inline без перезагрузки; обновлён API Reference
+
+### 4. Scheduled checkpoint reminders
+- `src/Scheduler/CheckpointReminderSchedule.php` — `#[AsSchedule('checkpoint_reminders')]`, cron `0 8 * * *`
+- `src/Message/CheckpointReminderMessage.php` — DTO-маркер
+- `src/MessageHandler/CheckpointReminderHandler.php` — находит проекты, у которых последний чекпоинт старше 7 дней; отправляет email менеджеру + дополнительным адресам через SmtpMailer
+- `config/packages/messenger.yaml` — транспорт `scheduler_checkpoint_reminders: schedule://checkpoint_reminders`
+
+---
+
+## Анализ конкурентов (2026-12-15)
+
+Ниша MetSci — между тяжёлыми ELN и general-purpose PM:
+
+| Инструмент | Категория | Пересечение |
+|---|---|---|
+| **SciNote** (scinote.net) | Research ELN + PM | Проекты/задачи. Нет метрик, AI, нотификаций |
+| **ResearchDock** (scholardock.com) | Research PM + milestones | Близко по структуре. Нет метрик, AI, Telegram |
+| **Benchling** (benchling.com) | ELN + AI-анализ данных | AI-анализ пересекается. Нет чекпоинтов, publishing. От $15k/год |
+| **Labguru** (labguru.com) | ELN + LIMS + agentic AI | AI-ассистент. Нет milestone-системы, соцсетей |
+| **LabArchives** (labarchives.com) | Облачный ELN | Только документация. Free (1 GB), от $330/год |
+| **Notion** | General PM | Гибкость. Нет метрик, science-domain, нотификаций |
+| **Asana** | General PM | Milestones + Gantt. Нет метрик, AI-анализа |
+| **ClickUp** | General PM + webhooks | Webhook-интеграции, цели. Нет science-фич |
+
+**Уникальное позиционирование MetSci** — единственный инструмент, который одновременно закрывает:
+1. Science-специфичные чекпоинты (не просто задачи)
+2. Количественные метрики во времени с целевыми значениями
+3. AI-анализ прогресса по данным чекпоинтов
+4. Мульти-канальные нотификации (email + SMS + Telegram + webhook)
+5. Publisher для научных статей и соцсетей
