@@ -3,8 +3,10 @@
 namespace App\Controller\Api\V1;
 
 use App\Entity\Checkpoint;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -49,5 +51,42 @@ class CheckpointApiController extends AbstractController
             'analyses'  => $analyses,
             'createdAt' => $checkpoint->getCreatedAt()->format(\DateTimeInterface::ATOM),
         ]);
+    }
+
+    #[Route('/checkpoints/{id}', name: 'update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function update(Checkpoint $checkpoint, Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('edit', $checkpoint->getProject());
+
+        $d = json_decode($request->getContent(), true) ?? [];
+
+        if (isset($d['title'])) {
+            $checkpoint->setTitle(mb_strimwidth(trim($d['title']), 0, 254, '…'));
+        }
+        if (array_key_exists('notes', $d)) {
+            $checkpoint->setNotes($d['notes'] ? mb_strimwidth(trim($d['notes']), 0, 5000, '…') : null);
+        }
+        if (isset($d['date'])) {
+            $parsed = \DateTimeImmutable::createFromFormat('Y-m-d', $d['date']);
+            if ($parsed) $checkpoint->setDate($parsed);
+        }
+
+        $em->flush();
+
+        return $this->json([
+            'id'    => $checkpoint->getId(),
+            'title' => $checkpoint->getTitle(),
+            'date'  => $checkpoint->getDate()->format('Y-m-d'),
+            'notes' => $checkpoint->getNotes(),
+        ]);
+    }
+
+    #[Route('/checkpoints/{id}', name: 'delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(Checkpoint $checkpoint, EntityManagerInterface $em): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('edit', $checkpoint->getProject());
+        $em->remove($checkpoint);
+        $em->flush();
+        return $this->json(null, 204);
     }
 }

@@ -9,11 +9,14 @@ framework:
                     max_retries: 3
                     delay: 1000
                     multiplier: 2
+            scheduler_checkpoint_reminders:
+                dsn: 'schedule://checkpoint_reminders'
             failed: 'doctrine://default?queue_name=failed'
 
         routing:
             'App\Message\AnalyzeCheckpointMessage': async
             'App\Message\WebhookDeliveryMessage': async
+            'App\Message\CheckpointReminderMessage': async
 
 when@test:
     framework:

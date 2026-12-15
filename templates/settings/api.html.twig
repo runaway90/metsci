@@ -113,23 +113,45 @@
         {% else %}
             <ul class="divide-y divide-slate-100" id="webhookList">
                 {% for wh in webhooks %}
-                <li class="px-6 py-4 flex items-center justify-between gap-4" id="wh-{{ wh.id }}">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-medium text-slate-800 truncate">{{ wh.url }}</p>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            Events: {{ wh.events|join(', ') }}
-                            {% if wh.lastFiredAt %} · Last fired {{ wh.lastFiredAt|date('d M Y H:i') }}
-                                {% if wh.lastStatus %}<span class="{{ wh.lastStatus >= 200 and wh.lastStatus < 300 ? 'text-emerald-600' : 'text-rose-500' }}"> ({{ wh.lastStatus }})</span>{% endif %}
-                            {% endif %}
-                        </p>
+                <li class="border-b border-slate-100 last:border-0" id="wh-{{ wh.id }}">
+                    <div class="px-6 py-4 flex items-center justify-between gap-4">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-slate-800 truncate">{{ wh.url }}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Events: {{ wh.events|join(', ') }}
+                                {% if wh.lastFiredAt %} · Last fired {{ wh.lastFiredAt|date('d M Y H:i') }}
+                                    {% if wh.lastStatus %}<span class="{{ wh.lastStatus >= 200 and wh.lastStatus < 300 ? 'text-emerald-600' : 'text-rose-500' }}"> ({{ wh.lastStatus }})</span>{% endif %}
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <button onclick="toggleWebhook({{ wh.id }}, this)"
+                                    class="text-xs font-medium {{ wh.active ? 'text-emerald-600' : 'text-slate-400' }}">
+                                {{ wh.active ? 'Active' : 'Paused' }}
+                            </button>
+                            <button onclick="loadDeliveries({{ wh.id }})"
+                                    class="text-xs text-slate-500 hover:text-slate-700 font-medium">History</button>
+                            <button onclick="deleteWebhook({{ wh.id }}, this)"
+                                    class="text-xs text-rose-500 hover:text-rose-700 font-medium">Delete</button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <button onclick="toggleWebhook({{ wh.id }}, this)"
-                                class="text-xs font-medium {{ wh.active ? 'text-emerald-600' : 'text-slate-400' }}">
-                            {{ wh.active ? 'Active' : 'Paused' }}
-                        </button>
-                        <button onclick="deleteWebhook({{ wh.id }}, this)"
-                                class="text-xs text-rose-500 hover:text-rose-700 font-medium">Delete</button>
+                    <div id="deliveries-{{ wh.id }}" class="hidden px-6 pb-4">
+                        <div class="rounded-lg border border-slate-100 overflow-hidden">
+                            <table class="w-full text-xs">
+                                <thead class="bg-slate-50 text-slate-500">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left font-medium">Event</th>
+                                        <th class="px-3 py-2 text-left font-medium">Status</th>
+                                        <th class="px-3 py-2 text-left font-medium">Attempt</th>
+                                        <th class="px-3 py-2 text-left font-medium">Time</th>
+                                        <th class="px-3 py-2 text-left font-medium">Error</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="deliveries-body-{{ wh.id }}" class="divide-y divide-slate-50 text-slate-600">
+                                    <tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Loading…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </li>
                 {% endfor %}
@@ -141,11 +163,19 @@
     <section class="bg-white border border-slate-200 rounded-2xl p-6">
         <h2 class="text-sm font-semibold text-slate-800 mb-4">API Reference</h2>
         <div class="space-y-2 font-mono text-xs">
-            <div class="flex gap-3"><span class="text-emerald-600 w-12">GET</span><span class="text-slate-700">/api/v1/projects</span></div>
-            <div class="flex gap-3"><span class="text-emerald-600 w-12">GET</span><span class="text-slate-700">/api/v1/projects/{id}</span></div>
-            <div class="flex gap-3"><span class="text-emerald-600 w-12">GET</span><span class="text-slate-700">/api/v1/projects/{id}/checkpoints</span></div>
-            <div class="flex gap-3"><span class="text-indigo-600 w-12">POST</span><span class="text-slate-700">/api/v1/projects/{id}/checkpoints</span></div>
-            <div class="flex gap-3"><span class="text-emerald-600 w-12">GET</span><span class="text-slate-700">/api/v1/checkpoints/{id}</span></div>
+            <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/projects</span></div>
+            <div class="flex gap-3"><span class="text-amber-600 w-14">PATCH</span><span class="text-slate-700">/api/v1/projects/{id}</span></div>
+            <div class="flex gap-3"><span class="text-rose-500 w-14">DELETE</span><span class="text-slate-700">/api/v1/projects/{id}</span></div>
+            <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/projects/{id}/checkpoints</span></div>
+            <div class="flex gap-3"><span class="text-indigo-600 w-14">POST</span><span class="text-slate-700">/api/v1/projects/{id}/checkpoints</span></div>
+            <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/checkpoints/{id}</span></div>
+            <div class="flex gap-3"><span class="text-amber-600 w-14">PATCH</span><span class="text-slate-700">/api/v1/checkpoints/{id}</span></div>
+            <div class="flex gap-3"><span class="text-rose-500 w-14">DELETE</span><span class="text-slate-700">/api/v1/checkpoints/{id}</span></div>
+            <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/projects/{id}/metrics</span></div>
+            <div class="flex gap-3"><span class="text-amber-600 w-14">PATCH</span><span class="text-slate-700">/api/v1/metrics/{id}</span></div>
+            <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/checkpoints/{id}/entries</span></div>
+            <div class="flex gap-3"><span class="text-indigo-600 w-14">PUT</span><span class="text-slate-700">/api/v1/checkpoints/{id}/entries</span></div>
+            <div class="flex gap-3"><span class="text-indigo-600 w-14">POST</span><span class="text-slate-700">/api/v1/checkpoints/{id}/import-csv</span></div>
         </div>
         <p class="text-xs text-slate-400 mt-4">Authenticate with <code class="bg-slate-100 px-1 rounded">Authorization: Bearer &lt;token&gt;</code></p>
     </section>
@@ -203,6 +233,29 @@ async function toggleWebhook(id, btn) {
     const r = await fetch(`{{ path('settings_api_index') }}/../webhooks/${id}/toggle`, {method: 'PATCH'});
     const d = await r.json();
     if (d.ok) { btn.textContent = d.isActive ? 'Active' : 'Paused'; btn.className = `text-xs font-medium ${d.isActive ? 'text-emerald-600' : 'text-slate-400'}`; }
+}
+
+async function loadDeliveries(id) {
+    const panel = document.getElementById(`deliveries-${id}`);
+    const body  = document.getElementById(`deliveries-body-${id}`);
+    panel.classList.toggle('hidden');
+    if (panel.classList.contains('hidden')) return;
+    const r = await fetch(`{{ path('settings_api_index') }}/../webhooks/${id}/deliveries`);
+    const d = await r.json();
+    if (!d.ok) { body.innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-rose-400">Failed to load.</td></tr>'; return; }
+    if (!d.deliveries.length) { body.innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">No deliveries yet.</td></tr>'; return; }
+    body.innerHTML = d.deliveries.map(del => {
+        const badge = del.success
+            ? `<span class="inline-flex px-1.5 py-0.5 rounded text-emerald-700 bg-emerald-50">${del.httpStatus ?? '—'}</span>`
+            : `<span class="inline-flex px-1.5 py-0.5 rounded text-rose-700 bg-rose-50">${del.httpStatus ?? 'err'}</span>`;
+        return `<tr>
+            <td class="px-3 py-2 font-mono">${del.event}</td>
+            <td class="px-3 py-2">${badge}</td>
+            <td class="px-3 py-2">${del.attempt}</td>
+            <td class="px-3 py-2 text-slate-400">${del.createdAt}</td>
+            <td class="px-3 py-2 text-slate-400 max-w-xs truncate">${del.errorMessage ?? ''}</td>
+        </tr>`;
+    }).join('');
 }
 </script>
 {% endblock %}

@@ -60,4 +60,16 @@ class ProjectRepository extends ServiceEntityRepository
              ORDER BY p.createdAt DESC, c.date DESC'
         )->setParameter('user', $user)->getResult();
     }
+
+    /** All active projects with their managers — used by reminder scheduler. */
+    public function findAllActiveWithManagers(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->join('p.manager', 'm')
+            ->addSelect('m')
+            ->leftJoin('p.checkpoints', 'c')
+            ->addSelect('c')
+            ->getQuery()
+            ->getResult();
+    }
 }

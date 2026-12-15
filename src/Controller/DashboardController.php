@@ -8,6 +8,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 class DashboardController extends AbstractController
 {
@@ -49,10 +51,14 @@ class DashboardController extends AbstractController
     }
 
     #[Route('/dashboard/charts', name: 'dashboard_charts')]
-    public function charts(ProjectRepository $projectRepo): JsonResponse
+    public function charts(ProjectRepository $projectRepo, CacheInterface $cache): JsonResponse
     {
         $user     = $this->getUser();
-        $projects = $projectRepo->findByUserWithMetricData($user);
+        $cacheKey = 'dashboard_charts_' . $user->getId();
+
+        return $cache->get($cacheKey, function (ItemInterface $item) use ($projectRepo, $user) {
+            $item->expiresAfter(300);
+            $projects = $projectRepo->findByUserWithMetricData($user);
 
         // Collect all metric data keyed by metric name
         $byName = [];
@@ -163,6 +169,7 @@ class DashboardController extends AbstractController
             }
         }
 
-        return $this->json(['comparable' => $comparable, 'byProject' => $byProject]);
+            return new JsonResponse(['comparable' => $comparable, 'byProject' => $byProject]);
+        });
     }
 }

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\ApiToken;
 use App\Entity\Webhook;
 use App\Repository\ApiTokenRepository;
+use App\Repository\WebhookDeliveryRepository;
 use App\Repository\WebhookRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -117,5 +118,27 @@ class ApiSettingsController extends AbstractController
         $webhook->setIsActive(!$webhook->isActive());
         $em->flush();
         return $this->json(['ok' => true, 'isActive' => $webhook->isActive()]);
+    }
+
+    #[Route('/webhooks/{id}/deliveries', name: 'webhook_deliveries', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function webhookDeliveries(int $id, WebhookRepository $repo, WebhookDeliveryRepository $deliveryRepo): JsonResponse
+    {
+        $webhook = $repo->find($id);
+        if (!$webhook || $webhook->getUser()->getId() !== $this->getUser()->getId()) {
+            return $this->json(['ok' => false], 404);
+        }
+
+        $deliveries = $deliveryRepo->findRecentByWebhook($webhook, 20);
+        $data = array_map(fn($d) => [
+            'id'          => $d->getId(),
+            'event'       => $d->getEvent(),
+            'httpStatus'  => $d->getHttpStatus(),
+            'success'     => $d->isSuccess(),
+            'errorMessage'=> $d->getErrorMessage(),
+            'attempt'     => $d->getAttempt(),
+            'createdAt'   => $d->getCreatedAt()->format('Y-m-d H:i:s'),
+        ], $deliveries);
+
+        return $this->json(['ok' => true, 'deliveries' => $data]);
     }
 }
