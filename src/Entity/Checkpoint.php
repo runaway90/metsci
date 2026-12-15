@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CheckpointRepository::class)]
 #[ORM\Table(name: 'checkpoints')]
@@ -22,15 +23,20 @@ class Checkpoint
     private Project $project;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 2, max: 255)]
     private string $title;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 10000)]
     private ?string $notes = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull]
     private \DateTimeImmutable $date;
 
     #[ORM\Column(length: 50)]
+    #[Assert\Choice(choices: ['pending', 'in_progress', 'completed'])]
     private string $status = 'pending';
 
     #[ORM\Column]

@@ -16,11 +16,11 @@ class DashboardController extends AbstractController
     #[Route('/', name: 'dashboard')]
     public function index(ProjectRepository $projectRepo, CheckpointRepository $checkpointRepo): Response
     {
-        $user = $this->getUser();
-        $projects = $projectRepo->findByUser($user);
+        $user     = $this->getUser();
+        $projects = $projectRepo->findDashboardStats($user);
 
-        $totalMetrics = 0;
-        $totalCheckpoints = 0;
+        $totalMetrics      = 0;
+        $totalCheckpoints  = 0;
         $recentCheckpoints = [];
 
         foreach ($projects as $project) {

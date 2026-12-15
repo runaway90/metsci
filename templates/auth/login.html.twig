@@ -38,7 +38,11 @@
                            class="form-input" placeholder="••••••••">
                 </div>
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-                <button type="submit" class="btn btn-primary w-full justify-center mt-2 py-2.5">
+                <div class="flex items-center justify-between mt-1 mb-1">
+                    <div></div>
+                    <a href="{{ path('password_forgot') }}" class="text-xs text-indigo-600 hover:text-indigo-800">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-full justify-center py-2.5">
                     {{ 'btn.signin'|trans }}
                 </button>
             </form>

@@ -32,10 +32,14 @@ class ProjectInvitation
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $acceptedAt = null;
 
+    #[ORM\Column]
+    private \DateTimeImmutable $expiresAt;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->token     = bin2hex(random_bytes(24));
+        $this->expiresAt = new \DateTimeImmutable('+7 days');
     }
 
     public function getId(): ?int { return $this->id; }
@@ -56,5 +60,10 @@ class ProjectInvitation
     public function getAcceptedAt(): ?\DateTimeImmutable { return $this->acceptedAt; }
     public function accept(): static { $this->acceptedAt = new \DateTimeImmutable(); return $this; }
 
-    public function isPending(): bool { return $this->acceptedAt === null; }
+    public function getExpiresAt(): \DateTimeImmutable { return $this->expiresAt; }
+
+    public function isPending(): bool
+    {
+        return $this->acceptedAt === null && $this->expiresAt > new \DateTimeImmutable();
+    }
 }

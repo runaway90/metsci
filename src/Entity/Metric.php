@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: MetricRepository::class)]
 #[ORM\Table(name: 'metrics')]
@@ -26,12 +27,16 @@ class Metric
     private ?MetricCatalog $catalogEntry = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 1, max: 255)]
     private string $name;
 
     #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
     private ?string $unit = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     private ?string $description = null;
 
     #[ORM\Column]
@@ -44,6 +49,7 @@ class Metric
     private ?string $target = null;
 
     #[ORM\Column(length: 10)]
+    #[Assert\Choice(choices: ['up', 'down'])]
     private string $targetDirection = 'up';
 
     #[ORM\Column(type: Types::JSON, nullable: true)]

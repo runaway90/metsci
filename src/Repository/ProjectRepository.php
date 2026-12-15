@@ -61,6 +61,23 @@ class ProjectRepository extends ServiceEntityRepository
         )->setParameter('user', $user)->getResult();
     }
 
+    /** Dashboard stats: counts of checkpoints and metrics per user in a single query. */
+    public function findDashboardStats(User $user): array
+    {
+        return $this->getEntityManager()->createQuery(
+            'SELECT p, pv, mt, c
+             FROM App\Entity\Project p
+             LEFT JOIN p.values pv
+             LEFT JOIN pv.metrics mt
+             LEFT JOIN p.checkpoints c
+             WHERE p.manager = :user OR EXISTS (
+                 SELECT 1 FROM App\Entity\ProjectMember m
+                 WHERE m.project = p AND m.user = :user
+             )
+             ORDER BY p.createdAt DESC, c.date DESC'
+        )->setParameter('user', $user)->getResult();
+    }
+
     /** All active projects with their managers — used by reminder scheduler. */
     public function findAllActiveWithManagers(): array
     {
