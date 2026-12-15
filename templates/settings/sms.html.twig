@@ -1,15 +1,15 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}SMS — MetSci{% endblock %}
+{% block title %}{{ 'page.sms'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <span class="font-semibold text-slate-800">SMS</span>
+    <span class="font-semibold text-slate-800">{{ 'page.sms'|trans }}</span>
 {% endblock %}
 
 {% block content %}
 <div class="max-w-3xl">
     <div class="mb-6">
-        <h2 class="text-base font-semibold text-slate-800">SMS Notifications</h2>
+        <h2 class="text-base font-semibold text-slate-800">{{ 'sms.title'|trans }}</h2>
         <p class="text-sm text-slate-500 mt-1">
-            Configure Twilio credentials used to send SMS alerts from MetSci.
+            {{ 'sms.desc'|trans }}
         </p>
     </div>
 

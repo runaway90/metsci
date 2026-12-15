@@ -1,0 +1,286 @@
+# Navigation
+nav.dashboard: Panel
+nav.projects: Projekty
+nav.catalog: Katalog metryk
+nav.report: Raport PDF
+nav.compare: Analizator punktów
+nav.publisher: Menedżer publikacji
+nav.admin.ai: Integracje AI
+nav.admin.notifications: Powiadomienia
+nav.admin.social: Media społecznościowe
+nav.admin.api: API i webhooks
+nav.user.2fa: 2FA
+nav.user.signout: Wyloguj
+section.navigation: Nawigacja
+section.settings: Ustawienia
+
+# Common buttons & actions
+btn.new_project: Nowy projekt
+btn.create_project: Utwórz projekt
+btn.create_checkpoint: Utwórz punkt kontrolny
+btn.create: Utwórz
+btn.save: Zapisz zmiany
+btn.save_draft: Zapisz jako szkic
+btn.save_webhook: Zapisz webhook
+btn.cancel: Anuluj
+btn.delete: Usuń
+btn.edit: Edytuj
+btn.open: Otwórz
+btn.add: Dodaj
+btn.publish: Opublikuj
+btn.unpublish: Cofnij publikację
+btn.generate: Generuj
+btn.revoke: Unieważnij
+btn.enable_2fa: Włącz 2FA
+btn.disable_2fa: Wyłącz 2FA
+btn.verify: Zweryfikuj
+btn.copy: Kopiuj
+btn.history: Historia
+btn.new_token: Nowy token
+btn.add_webhook: Dodaj webhook
+btn.new_article: Nowy artykuł
+btn.new_post: Nowy post
+btn.draft_article: Napisz artykuł
+btn.ai_generate: Generuj z AI
+btn.run_analysis: Uruchom analizę AI
+btn.signin: Zaloguj się
+btn.all_projects: Wszystkie projekty
+btn.checkpoint: Punkt kontrolny
+
+# Common form fields
+form.title: Tytuł
+form.description: Krótki opis
+form.description.placeholder: Jedno zdanie podsumowania
+form.start_date: Data rozpoczęcia
+form.end_date: Data zakończenia
+form.date: Data
+form.notes: Notatki
+form.notes.placeholder: "Ogólne obserwacje dotyczące bieżącego stanu projektu..."
+form.email: Adres e-mail
+form.email.placeholder: ty@example.com
+form.password: Hasło
+form.project: Projekt
+form.project.placeholder: "— Wybierz projekt —"
+form.content: Treść
+form.excerpt: Streszczenie
+form.excerpt.optional: "(opcjonalnie — wyświetlane na listach)"
+form.token_name: Nazwa tokenu
+form.token_name.placeholder: "np. pipeline CI"
+form.webhook_url: URL odbiorcy
+form.webhook_url.placeholder: "https://example.com/webhook"
+form.webhook_secret: "Sekret (opcjonalnie, do podpisu HMAC)"
+form.webhook_secret.placeholder: twój-sekret
+form.secret: Klucz do ręcznego wprowadzenia
+form.verification_code: Kod weryfikacyjny
+form.current_code: Bieżący kod
+form.auth_code: Kod uwierzytelniający
+form.auth_code.placeholder: "000000"
+form.checkpoint: Źródłowy punkt kontrolny
+form.checkpoint.optional: "(opcjonalnie — do generowania AI)"
+form.checkpoint.placeholder: "— Wybierz punkt kontrolny —"
+form.post_content: Treść posta
+form.platforms: Opublikuj na
+form.content.note: Obsługiwany zwykły tekst lub Markdown.
+
+# Common table headers
+table.project: Projekt
+table.status: Status
+table.period: Okres
+table.values: Wartości
+table.checkpoints: Punkty kontrolne
+table.date: Data
+table.event: Zdarzenie
+table.attempt: Próba
+table.time: Czas
+table.error: Błąd
+
+# Common empty states
+empty.no_projects_yet: Brak projektów.
+empty.no_checkpoints_yet: Brak punktów kontrolnych.
+empty.no_tokens: Brak tokenów API.
+empty.no_webhooks: Brak webhooków.
+empty.no_articles: Brak artykułów
+empty.no_posts: Brak postów
+empty.no_platforms: Nie wybrano platform.
+empty.no_checkpoints: "Brak punktów kontrolnych. Utwórz pierwszy, aby zacząć śledzić metryki."
+empty.ai_analysis: "Wprowadź wartości metryk i kliknij \"Uruchom analizę AI\", aby uzyskać wgląd."
+empty.comments: "Brak komentarzy. Bądź pierwszą osobą, która zostawi notatkę."
+
+# Status labels
+status.draft: szkic
+status.published: opublikowany
+webhook.active: Aktywny
+webhook.paused: Wstrzymany
+twofa.status.enabled: Włączone
+twofa.status.disabled: Wyłączone
+analysis.pending: Analiza w toku...
+
+# Confirm dialogs
+confirm.delete.project: Usuń projekt
+confirm.delete.article: Usunąć ten artykuł?
+confirm.delete.post: Usunąć ten post?
+confirm.disable_2fa: "Wyłączyć uwierzytelnianie dwuskładnikowe? Twoje konto będzie mniej bezpieczne."
+
+# Dashboard
+page.dashboard: Panel
+stats.projects: Aktywne projekty
+stats.checkpoints: Punkty kontrolne
+stats.metrics: Śledzone metryki
+stats.checkpoint_last: Ostatni punkt
+section.your_projects: Twoje projekty
+section.recent_checkpoints: Ostatnie punkty kontrolne
+section.metric_trends: Trendy metryk
+metric_trends.desc: "Metryki współdzielone między projektami są porównywane obok siebie."
+
+# Projects list
+page.projects: Projekty
+projects.empty.desc: Utwórz swój pierwszy projekt naukowy, aby zacząć.
+
+# New / Edit project
+page.new_project: Nowy projekt
+page.edit_project: Edytuj projekt
+section.start_template: Zacznij od szablonu
+template.desc: "Wybierz szablon, aby wstępnie wypełnić obszary pomiarowe i metryki, lub zacznij od pustego projektu."
+template.blank: Pusty
+section.details: Szczegóły projektu
+form.title.project.placeholder: "np. Odkrycie leku wspomagane AI"
+section.charter: Karta projektu
+charter.desc: "Opisz cele projektu, zakres, pytania badawcze i metodologię."
+
+# Project show tabs
+tab.overview: Przegląd
+tab.prompts: Prompty AI
+tab.notifications: Powiadomienia
+tab.integrations: Integracje
+tab.team: Zespół
+tab.email: Email
+tab.sms: SMS
+tab.telegram: Telegram
+tab.facebook: Facebook
+tab.instagram: Instagram
+tab.linkedin: LinkedIn
+tab.articles: Artykuły naukowe
+tab.social: Posty społecznościowe
+stats.start: Początek
+stats.end: Koniec
+checkpoint.table.date: Data
+checkpoint.table.title: Tytuł
+checkpoint.table.ai: Analiza AI
+section.values_metrics: "Wartości i metryki"
+prompts.title: Prompty analizy AI
+team.title: Zespół
+notifications.title: Powiadomienia
+integrations.title: Integracje
+
+# Checkpoint
+page.new_checkpoint: Nowy punkt kontrolny
+form.checkpoint.title.placeholder: "np. Przegląd miesięczny #1"
+checkpoint.stats.date: Data
+checkpoint.stats.status: Status
+checkpoint.stats.analyses: Analizy
+section.notes: Notatki
+section.metrics: Wartości metryk
+metrics.desc: "Wprowadź aktualne wartości dla każdej metryki, następnie zapisz przed uruchomieniem analizy AI."
+section.ai_analysis: Analiza AI
+section.comments: Komentarze
+comment.placeholder: "Napisz komentarz… (Enter – wyślij, Shift+Enter – nowa linia)"
+
+# API & Webhooks settings
+page.api: API i webhooks
+api.desc: "Zarządzaj tokenami API i endpointami webhooków dla zewnętrznych integracji."
+section.tokens: Tokeny API
+tokens.desc: Użyj tokenów Bearer do uwierzytelniania żądań API.
+tokens.copy_msg: "Skopiuj ten token — nie zostanie on pokazany ponownie:"
+section.webhooks: Webhooks
+webhooks.desc: "MetSci wysyła żądanie POST na Twój adres URL gdy wystąpią zdarzenia."
+section.api_ref: Dokumentacja API
+auth.bearer: "Uwierzytelniaj przez Authorization: Bearer <token>"
+
+# Notifications settings
+page.notifications: Powiadomienia
+
+# SMS settings
+page.sms: SMS
+sms.title: Powiadomienia SMS
+sms.desc: Skonfiguruj dane uwierzytelniające Twilio do wysyłania alertów SMS z MetSci.
+
+# Social Media settings
+page.social: Media społecznościowe
+social.desc: "Automatycznie publikuj aktualizacje na platformach społecznościowych gdy wystąpią zdarzenia projektowe."
+
+# 2FA settings
+page.2fa: Uwierzytelnianie dwuskładnikowe
+twofa.section.title: Aplikacja uwierzytelniająca (TOTP)
+twofa.section.desc: "Użyj aplikacji jak Google Authenticator, Authy lub 1Password, aby generować 6-cyfrowy kod przy każdym logowaniu."
+twofa.setup.title: Konfiguracja uwierzytelniania dwuskładnikowego
+twofa.setup.step1: "1. Otwórz aplikację uwierzytelniającą i zeskanuj kod QR lub wprowadź klucz ręcznie."
+twofa.setup.step2: "2. Wprowadź 6-cyfrowy kod z aplikacji, aby potwierdzić konfigurację."
+twofa.disable.title: Wyłączenie uwierzytelniania dwuskładnikowego
+twofa.disable.msg: Twoje konto jest chronione uwierzytelnianiem dwuskładnikowym.
+twofa.disable.desc: "Wprowadź bieżący kod z aplikacji, aby wyłączyć 2FA. Spowoduje to obniżenie bezpieczeństwa konta."
+
+# 2FA verify screen
+page.2fa_verify: Uwierzytelnianie dwuskładnikowe
+twofa.heading: Wymagana weryfikacja
+twofa.desc: Wprowadź kod z aplikacji uwierzytelniającej
+
+# Login
+page.login: Zaloguj się
+login.heading: MetSci
+login.subheading: Monitorowanie projektów naukowych
+login.error: Nieprawidłowe dane logowania
+oauth.or: lub kontynuuj przez
+oauth.google: Google
+oauth.github: GitHub
+
+# Publisher
+page.publisher: Menedżer publikacji
+meta.project: Projekt
+meta.author: Autor
+meta.created: Utworzono
+meta.updated: Zaktualizowano
+meta.published: Opublikowano
+meta.checkpoint: Punkt kontrolny
+ai.banner: Generuj z AI
+ai.desc: "Wybierz projekt, a Claude napisze pełny artykuł naukowy na podstawie historii punktów kontrolnych."
+form.article_title: Tytuł
+form.article_title.placeholder: "Tytuł artykułu…"
+form.excerpt.placeholder: "Krótkie podsumowanie artykułu…"
+form.content.placeholder: "Napisz treść artykułu tutaj…"
+form.post.placeholder: "Napisz swój post tutaj lub użyj AI do wygenerowania treści na podstawie danych z punktu kontrolnego…"
+checkpoint.hint: Powiązanie punktu kontrolnego pomaga AI generować odpowiednią treść.
+platform.facebook: Facebook
+platform.instagram: Instagram
+platform.linkedin: LinkedIn
+warning.no_platforms: "Brak skonfigurowanych platform. Skonfiguruj dane w Ustawienia → Media społecznościowe"
+section.target_platforms: Docelowe platformy
+
+# Checkpoint Analyzer
+page.compare: Analizator punktów
+compare.desc: "Wybierz projekt i dwa punkty kontrolne, aby zobaczyć widok różnic każdej metryki."
+
+# PDF Report
+page.report: Raport PDF
+report.desc: "Wybierz projekt i zdecyduj, które metryki i analizy uwzględnić. Sformatowany PDF zostanie pobrany na Twój komputer."
+
+# Catalog
+page.catalog: Katalog metryk
+catalog.desc: "Globalna lista wartości i metryk używanych w projektach."
+catalog.system: system
+catalog.system_note: wpisy są wbudowane i nie można ich usunąć.
+catalog.values: "Kategorie wartości i metryki"
+catalog.units: Jednostki
+
+# Public project page
+public.btn.signin: Zaloguj się
+public.section.overview: Przegląd projektu
+public.section.objectives: Śledzone cele
+public.section.checkpoints: Ostatnie punkty kontrolne
+public.ai.insight: Wgląd AI
+public.footer: "Zasilane przez MetSci — śledzenie projektów naukowych z analizą AI"
+public.date.started: Rozpoczęty
+public.date.ends: Kończy się
+
+# Locale switcher
+locale.en: EN
+locale.pl: PL

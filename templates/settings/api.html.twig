@@ -1,49 +1,49 @@
 {% extends 'layout/app.html.twig' %}
 
-{% block title %}API & Webhooks — MetSci{% endblock %}
+{% block title %}{{ 'page.api'|trans }} — MetSci{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-10">
 
     <div>
-        <h1 class="text-xl font-bold text-slate-900">API & Webhooks</h1>
-        <p class="text-sm text-slate-500 mt-1">Manage API tokens and webhook endpoints for external integrations.</p>
+        <h1 class="text-xl font-bold text-slate-900">{{ 'page.api'|trans }}</h1>
+        <p class="text-sm text-slate-500 mt-1">{{ 'api.desc'|trans }}</p>
     </div>
 
     {# API Tokens #}
     <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <h2 class="text-sm font-semibold text-slate-800">API Tokens</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Use Bearer tokens to authenticate API requests.</p>
+                <h2 class="text-sm font-semibold text-slate-800">{{ 'section.tokens'|trans }}</h2>
+                <p class="text-xs text-slate-400 mt-0.5">{{ 'tokens.desc'|trans }}</p>
             </div>
             <button onclick="document.getElementById('newTokenForm').classList.toggle('hidden')"
                     class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                New token
+                {{ 'btn.new_token'|trans }}
             </button>
         </div>
 
         <div id="newTokenForm" class="hidden px-6 py-4 border-b border-slate-100 bg-slate-50">
             <div class="flex gap-3 items-end">
                 <div class="flex-1">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Token name</label>
-                    <input id="tokenName" type="text" placeholder="e.g. CI pipeline" maxlength="100"
+                    <label class="block text-xs font-medium text-slate-600 mb-1">{{ 'form.token_name'|trans }}</label>
+                    <input id="tokenName" type="text" placeholder="{{ 'form.token_name.placeholder'|trans }}" maxlength="100"
                            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <button onclick="createToken()"
                         class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                    Generate
+                    {{ 'btn.generate'|trans }}
                 </button>
             </div>
             <div id="newTokenResult" class="hidden mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                <p class="text-xs text-emerald-700 font-medium mb-1">Copy this token — it won't be shown again:</p>
+                <p class="text-xs text-emerald-700 font-medium mb-1">{{ 'tokens.copy_msg'|trans }}</p>
                 <code id="newTokenValue" class="text-xs font-mono text-emerald-800 break-all"></code>
             </div>
         </div>
 
         {% if tokens is empty %}
             <div class="px-6 py-8 text-center">
-                <p class="text-sm text-slate-400">No API tokens yet.</p>
+                <p class="text-sm text-slate-400">{{ 'empty.no_tokens'|trans }}</p>
             </div>
         {% else %}
             <ul class="divide-y divide-slate-100">
@@ -58,7 +58,7 @@
                         </p>
                     </div>
                     <button onclick="deleteToken({{ token.id }}, this)"
-                            class="text-xs text-rose-500 hover:text-rose-700 font-medium">Revoke</button>
+                            class="text-xs text-rose-500 hover:text-rose-700 font-medium">{{ 'btn.revoke'|trans }}</button>
                 </li>
                 {% endfor %}
             </ul>
@@ -69,24 +69,24 @@
     <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <h2 class="text-sm font-semibold text-slate-800">Webhooks</h2>
-                <p class="text-xs text-slate-400 mt-0.5">MetSci sends a POST request to your URL when events occur.</p>
+                <h2 class="text-sm font-semibold text-slate-800">{{ 'section.webhooks'|trans }}</h2>
+                <p class="text-xs text-slate-400 mt-0.5">{{ 'webhooks.desc'|trans }}</p>
             </div>
             <button onclick="document.getElementById('newWebhookForm').classList.toggle('hidden')"
                     class="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                Add webhook
+                {{ 'btn.add_webhook'|trans }}
             </button>
         </div>
 
         <div id="newWebhookForm" class="hidden px-6 py-4 border-b border-slate-100 bg-slate-50 space-y-3">
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Payload URL</label>
-                <input id="webhookUrl" type="url" placeholder="https://example.com/webhook"
+                <label class="block text-xs font-medium text-slate-600 mb-1">{{ 'form.webhook_url'|trans }}</label>
+                <input id="webhookUrl" type="url" placeholder="{{ 'form.webhook_url.placeholder'|trans }}"
                        class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Secret (optional, for HMAC signing)</label>
-                <input id="webhookSecret" type="text" placeholder="your-secret"
+                <label class="block text-xs font-medium text-slate-600 mb-1">{{ 'form.webhook_secret'|trans }}</label>
+                <input id="webhookSecret" type="text" placeholder="{{ 'form.webhook_secret.placeholder'|trans }}"
                        class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div class="flex gap-4">
@@ -101,14 +101,14 @@
             </div>
             <button onclick="createWebhook()"
                     class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                Save webhook
+                {{ 'btn.save_webhook'|trans }}
             </button>
             <div id="webhookMsg" class="hidden text-xs font-medium"></div>
         </div>
 
         {% if webhooks is empty %}
             <div class="px-6 py-8 text-center">
-                <p class="text-sm text-slate-400">No webhooks yet.</p>
+                <p class="text-sm text-slate-400">{{ 'empty.no_webhooks'|trans }}</p>
             </div>
         {% else %}
             <ul class="divide-y divide-slate-100" id="webhookList">
@@ -127,12 +127,12 @@
                         <div class="flex items-center gap-3 shrink-0">
                             <button onclick="toggleWebhook({{ wh.id }}, this)"
                                     class="text-xs font-medium {{ wh.active ? 'text-emerald-600' : 'text-slate-400' }}">
-                                {{ wh.active ? 'Active' : 'Paused' }}
+                                {{ wh.active ? 'webhook.active'|trans : 'webhook.paused'|trans }}
                             </button>
                             <button onclick="loadDeliveries({{ wh.id }})"
-                                    class="text-xs text-slate-500 hover:text-slate-700 font-medium">History</button>
+                                    class="text-xs text-slate-500 hover:text-slate-700 font-medium">{{ 'btn.history'|trans }}</button>
                             <button onclick="deleteWebhook({{ wh.id }}, this)"
-                                    class="text-xs text-rose-500 hover:text-rose-700 font-medium">Delete</button>
+                                    class="text-xs text-rose-500 hover:text-rose-700 font-medium">{{ 'btn.delete'|trans }}</button>
                         </div>
                     </div>
                     <div id="deliveries-{{ wh.id }}" class="hidden px-6 pb-4">
@@ -140,11 +140,11 @@
                             <table class="w-full text-xs">
                                 <thead class="bg-slate-50 text-slate-500">
                                     <tr>
-                                        <th class="px-3 py-2 text-left font-medium">Event</th>
-                                        <th class="px-3 py-2 text-left font-medium">Status</th>
-                                        <th class="px-3 py-2 text-left font-medium">Attempt</th>
-                                        <th class="px-3 py-2 text-left font-medium">Time</th>
-                                        <th class="px-3 py-2 text-left font-medium">Error</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ 'table.event'|trans }}</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ 'table.status'|trans }}</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ 'table.attempt'|trans }}</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ 'table.time'|trans }}</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ 'table.error'|trans }}</th>
                                     </tr>
                                 </thead>
                                 <tbody id="deliveries-body-{{ wh.id }}" class="divide-y divide-slate-50 text-slate-600">
@@ -161,7 +161,7 @@
 
     {# API reference #}
     <section class="bg-white border border-slate-200 rounded-2xl p-6">
-        <h2 class="text-sm font-semibold text-slate-800 mb-4">API Reference</h2>
+        <h2 class="text-sm font-semibold text-slate-800 mb-4">{{ 'section.api_ref'|trans }}</h2>
         <div class="space-y-2 font-mono text-xs">
             <div class="flex gap-3"><span class="text-emerald-600 w-14">GET</span><span class="text-slate-700">/api/v1/projects</span></div>
             <div class="flex gap-3"><span class="text-amber-600 w-14">PATCH</span><span class="text-slate-700">/api/v1/projects/{id}</span></div>
@@ -177,7 +177,7 @@
             <div class="flex gap-3"><span class="text-indigo-600 w-14">PUT</span><span class="text-slate-700">/api/v1/checkpoints/{id}/entries</span></div>
             <div class="flex gap-3"><span class="text-indigo-600 w-14">POST</span><span class="text-slate-700">/api/v1/checkpoints/{id}/import-csv</span></div>
         </div>
-        <p class="text-xs text-slate-400 mt-4">Authenticate with <code class="bg-slate-100 px-1 rounded">Authorization: Bearer &lt;token&gt;</code></p>
+        <p class="text-xs text-slate-400 mt-4">{{ 'auth.bearer'|trans }} <code class="bg-slate-100 px-1 rounded">Authorization: Bearer &lt;token&gt;</code></p>
     </section>
 
 </div>

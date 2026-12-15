@@ -1,35 +1,35 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}New Checkpoint — MetSci{% endblock %}
+{% block title %}{{ 'page.new_checkpoint'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">Projects</a>
+    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">{{ 'nav.projects'|trans }}</a>
     <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
     <a href="{{ path('project_show', {id: project.id}) }}" class="text-slate-400 hover:text-slate-600 transition-colors">{{ project.title }}</a>
     <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-    <span class="font-semibold text-slate-800">New Checkpoint</span>
+    <span class="font-semibold text-slate-800">{{ 'page.new_checkpoint'|trans }}</span>
 {% endblock %}
 
 {% block content %}
 <div class="max-w-xl">
     <form method="post" class="space-y-5">
         <div class="card p-6 space-y-5">
-            <h2 class="font-semibold text-slate-800">Checkpoint details</h2>
+            <h2 class="font-semibold text-slate-800">{{ 'section.details'|trans }}</h2>
             <div>
-                <label class="form-label">Title <span class="text-red-400">*</span></label>
-                <input type="text" name="title" required class="form-input" placeholder="e.g. Monthly review #1">
+                <label class="form-label">{{ 'form.title'|trans }} <span class="text-red-400">*</span></label>
+                <input type="text" name="title" required class="form-input" placeholder="{{ 'form.checkpoint.title.placeholder'|trans }}">
             </div>
             <div>
-                <label class="form-label">Date <span class="text-red-400">*</span></label>
+                <label class="form-label">{{ 'form.date'|trans }} <span class="text-red-400">*</span></label>
                 <input type="date" name="date" value="{{ 'now'|date('Y-m-d') }}" required class="form-input">
             </div>
             <div>
-                <label class="form-label">Notes</label>
+                <label class="form-label">{{ 'form.notes'|trans }}</label>
                 <textarea name="notes" rows="5" class="form-textarea"
-                          placeholder="General observations about the current project state..."></textarea>
+                          placeholder="{{ 'form.notes.placeholder'|trans }}"></textarea>
             </div>
         </div>
         <div class="flex items-center gap-3">
-            <button type="submit" class="btn btn-primary">Create checkpoint</button>
-            <a href="{{ path('project_show', {id: project.id}) }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'btn.create_checkpoint'|trans }}</button>
+            <a href="{{ path('project_show', {id: project.id}) }}" class="btn btn-secondary">{{ 'btn.cancel'|trans }}</a>
         </div>
     </form>
 </div>

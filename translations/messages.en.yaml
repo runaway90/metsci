@@ -1,0 +1,286 @@
+# Navigation
+nav.dashboard: Dashboard
+nav.projects: Projects
+nav.catalog: Metrics Catalog
+nav.report: PDF Report
+nav.compare: Checkpoint Analyzer
+nav.publisher: Publisher Manager
+nav.admin.ai: AI Integrations
+nav.admin.notifications: Notifications
+nav.admin.social: Social Media
+nav.admin.api: API & Webhooks
+nav.user.2fa: 2FA
+nav.user.signout: Sign out
+section.navigation: Navigation
+section.settings: Settings
+
+# Common buttons & actions
+btn.new_project: New project
+btn.create_project: Create project
+btn.create_checkpoint: Create checkpoint
+btn.create: Create
+btn.save: Save changes
+btn.save_draft: Save as draft
+btn.save_webhook: Save webhook
+btn.cancel: Cancel
+btn.delete: Delete
+btn.edit: Edit
+btn.open: Open
+btn.add: Add
+btn.publish: Publish
+btn.unpublish: Unpublish
+btn.generate: Generate
+btn.revoke: Revoke
+btn.enable_2fa: Enable 2FA
+btn.disable_2fa: Disable 2FA
+btn.verify: Verify
+btn.copy: Copy
+btn.history: History
+btn.new_token: New token
+btn.add_webhook: Add webhook
+btn.new_article: New article
+btn.new_post: New social post
+btn.draft_article: Draft article
+btn.ai_generate: Generate with AI
+btn.run_analysis: Run AI analysis
+btn.signin: Sign in
+btn.all_projects: All projects
+btn.checkpoint: Checkpoint
+
+# Common form fields
+form.title: Title
+form.description: Short description
+form.description.placeholder: One sentence summary
+form.start_date: Start date
+form.end_date: End date
+form.date: Date
+form.notes: Notes
+form.notes.placeholder: "General observations about the current project state..."
+form.email: Email address
+form.email.placeholder: you@example.com
+form.password: Password
+form.project: Project
+form.project.placeholder: "— Select a project —"
+form.content: Content
+form.excerpt: Excerpt
+form.excerpt.optional: "(optional — shown in listings)"
+form.token_name: Token name
+form.token_name.placeholder: "e.g. CI pipeline"
+form.webhook_url: Payload URL
+form.webhook_url.placeholder: "https://example.com/webhook"
+form.webhook_secret: "Secret (optional, for HMAC signing)"
+form.webhook_secret.placeholder: your-secret
+form.secret: Manual entry key
+form.verification_code: Verification code
+form.current_code: Current code
+form.auth_code: Authentication code
+form.auth_code.placeholder: "000000"
+form.checkpoint: Source Checkpoint
+form.checkpoint.optional: "(optional — for AI generation)"
+form.checkpoint.placeholder: "— Select a checkpoint —"
+form.post_content: Post content
+form.platforms: Publish to
+form.content.note: Plain text or Markdown supported.
+
+# Common table headers
+table.project: Project
+table.status: Status
+table.period: Period
+table.values: Values
+table.checkpoints: Checkpoints
+table.date: Date
+table.event: Event
+table.attempt: Attempt
+table.time: Time
+table.error: Error
+
+# Common empty states
+empty.no_projects_yet: No projects yet.
+empty.no_checkpoints_yet: No checkpoints yet.
+empty.no_tokens: No API tokens yet.
+empty.no_webhooks: No webhooks yet.
+empty.no_articles: No articles yet
+empty.no_posts: No social posts yet
+empty.no_platforms: No platforms selected.
+empty.no_checkpoints: "No checkpoints yet. Create one to start tracking metrics."
+empty.ai_analysis: "Enter metric values and click \"Run AI analysis\" to get insights."
+empty.comments: "No comments yet. Be the first to leave a note."
+
+# Status labels
+status.draft: draft
+status.published: published
+webhook.active: Active
+webhook.paused: Paused
+twofa.status.enabled: Enabled
+twofa.status.disabled: Disabled
+analysis.pending: Analysis in progress...
+
+# Confirm dialogs
+confirm.delete.project: Delete project
+confirm.delete.article: Delete this article?
+confirm.delete.post: Delete this post?
+confirm.disable_2fa: "Disable two-factor authentication? Your account will be less secure."
+
+# Dashboard
+page.dashboard: Dashboard
+stats.projects: Active projects
+stats.checkpoints: Total checkpoints
+stats.metrics: Metrics tracked
+stats.checkpoint_last: Last checkpoint
+section.your_projects: Your projects
+section.recent_checkpoints: Recent checkpoints
+section.metric_trends: Metric Trends
+metric_trends.desc: "Metrics shared across projects are compared side-by-side."
+
+# Projects list
+page.projects: Projects
+projects.empty.desc: Create your first scientific project to get started.
+
+# New / Edit project
+page.new_project: New Project
+page.edit_project: Edit
+section.start_template: Start from a template
+template.desc: "Choose a template to pre-fill measurement areas and metrics, or start blank."
+template.blank: Blank
+section.details: Project details
+form.title.project.placeholder: "e.g. AI-assisted drug discovery"
+section.charter: Project charter
+charter.desc: "Describe project goals, scope, research questions, and methodology."
+
+# Project show tabs
+tab.overview: Overview
+tab.prompts: AI Prompts
+tab.notifications: Notifications
+tab.integrations: Integrations
+tab.team: Team
+tab.email: Email
+tab.sms: SMS
+tab.telegram: Telegram
+tab.facebook: Facebook
+tab.instagram: Instagram
+tab.linkedin: LinkedIn
+tab.articles: Science Articles
+tab.social: Social Media Posts
+stats.start: Start
+stats.end: End
+checkpoint.table.date: Date
+checkpoint.table.title: Title
+checkpoint.table.ai: AI analysis
+section.values_metrics: "Values & Metrics"
+prompts.title: AI Analysis Prompts
+team.title: Team
+notifications.title: Notifications
+integrations.title: Integrations
+
+# Checkpoint
+page.new_checkpoint: New Checkpoint
+form.checkpoint.title.placeholder: "e.g. Monthly review #1"
+checkpoint.stats.date: Date
+checkpoint.stats.status: Status
+checkpoint.stats.analyses: Analyses
+section.notes: Notes
+section.metrics: Metric Values
+metrics.desc: "Enter current values for each metric, then save before running AI analysis."
+section.ai_analysis: AI Analysis
+section.comments: Comments
+comment.placeholder: "Write a comment… (Enter to submit, Shift+Enter for newline)"
+
+# API & Webhooks settings
+page.api: API & Webhooks
+api.desc: "Manage API tokens and webhook endpoints for external integrations."
+section.tokens: API Tokens
+tokens.desc: Use Bearer tokens to authenticate API requests.
+tokens.copy_msg: "Copy this token — it won't be shown again:"
+section.webhooks: Webhooks
+webhooks.desc: "MetSci sends a POST request to your URL when events occur."
+section.api_ref: API Reference
+auth.bearer: "Authenticate with Authorization: Bearer <token>"
+
+# Notifications settings
+page.notifications: Notifications
+
+# SMS settings
+page.sms: SMS
+sms.title: SMS Notifications
+sms.desc: Configure Twilio credentials used to send SMS alerts from MetSci.
+
+# Social Media settings
+page.social: Social Media
+social.desc: "Automatically publish updates to social platforms when project events occur."
+
+# 2FA settings
+page.2fa: Two-Factor Authentication
+twofa.section.title: Authenticator app (TOTP)
+twofa.section.desc: "Use an app like Google Authenticator, Authy, or 1Password to generate a 6-digit code each time you sign in."
+twofa.setup.title: Set up two-factor authentication
+twofa.setup.step1: "1. Open your authenticator app and scan the QR code, or enter the secret key manually."
+twofa.setup.step2: "2. Enter the 6-digit code from your app to confirm setup."
+twofa.disable.title: Disable two-factor authentication
+twofa.disable.msg: Your account is protected with two-factor authentication.
+twofa.disable.desc: "Enter your current authenticator code to disable 2FA. This will make your account less secure."
+
+# 2FA verify screen
+page.2fa_verify: Two-factor authentication
+twofa.heading: Verification required
+twofa.desc: Enter the code from your authenticator app
+
+# Login
+page.login: Sign in
+login.heading: MetSci
+login.subheading: Scientific project monitoring
+login.error: Invalid credentials
+oauth.or: or continue with
+oauth.google: Google
+oauth.github: GitHub
+
+# Publisher
+page.publisher: Publisher Manager
+meta.project: Project
+meta.author: Author
+meta.created: Created
+meta.updated: Updated
+meta.published: Published
+meta.checkpoint: Checkpoint
+ai.banner: Generate with AI
+ai.desc: "Select a project, then let Claude draft a full scientific article from your checkpoint history."
+form.article_title: Title
+form.article_title.placeholder: "Article title…"
+form.excerpt.placeholder: "Short summary of the article…"
+form.content.placeholder: "Write your article content here…"
+form.post.placeholder: "Write your social media post here, or use AI to generate from checkpoint data…"
+checkpoint.hint: Associating a checkpoint helps the AI generate relevant content.
+platform.facebook: Facebook
+platform.instagram: Instagram
+platform.linkedin: LinkedIn
+warning.no_platforms: "No social platforms configured. Set up credentials in Settings → Social Media"
+section.target_platforms: Target platforms
+
+# Checkpoint Analyzer
+page.compare: Checkpoint Analyzer
+compare.desc: "Select a project and two checkpoints to see a side-by-side delta view of every metric."
+
+# PDF Report
+page.report: PDF Report
+report.desc: "Select a project and choose which metrics and analyses to include. A formatted PDF will be downloaded to your computer."
+
+# Catalog
+page.catalog: Metrics Catalog
+catalog.desc: "Global list of values and metrics reused across projects."
+catalog.system: system
+catalog.system_note: entries are built-in and cannot be deleted.
+catalog.values: "Value categories & metrics"
+catalog.units: Units
+
+# Public project page
+public.btn.signin: Sign in
+public.section.overview: Project overview
+public.section.objectives: Tracked Objectives
+public.section.checkpoints: Recent Checkpoints
+public.ai.insight: AI Insight
+public.footer: "Powered by MetSci — scientific project tracking with AI analysis"
+public.date.started: Started
+public.date.ends: Ends
+
+# Locale switcher
+locale.en: EN
+locale.pl: PL

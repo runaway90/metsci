@@ -1,14 +1,14 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}PDF Report — MetSci{% endblock %}
+{% block title %}{{ 'page.report'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <span class="font-semibold text-slate-800">PDF Report</span>
+    <span class="font-semibold text-slate-800">{{ 'page.report'|trans }}</span>
 {% endblock %}
 
 {% block content %}
 <div class="max-w-3xl">
     <div class="mb-6">
-        <h2 class="text-base font-semibold text-slate-800">PDF Report Generator</h2>
-        <p class="text-sm text-slate-500 mt-1">Select a project and choose which metrics and analyses to include. A formatted PDF will be downloaded to your computer.</p>
+        <h2 class="text-base font-semibold text-slate-800">{{ 'page.report'|trans }}</h2>
+        <p class="text-sm text-slate-500 mt-1">{{ 'report.desc'|trans }}</p>
     </div>
 
     <div data-vue-component="ReportGenerator"

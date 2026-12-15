@@ -1,13 +1,13 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}Notifications — MetSci{% endblock %}
+{% block title %}{{ 'page.notifications'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <span class="font-semibold text-slate-800">Notifications</span>
+    <span class="font-semibold text-slate-800">{{ 'page.notifications'|trans }}</span>
 {% endblock %}
 
 {% block content %}
 <div class="max-w-3xl">
     <div class="mb-6">
-        <h2 class="text-base font-semibold text-slate-800">Notifications</h2>
+        <h2 class="text-base font-semibold text-slate-800">{{ 'page.notifications'|trans }}</h2>
         <p class="text-sm text-slate-500 mt-1">
             Configure global SMTP settings used to send notification emails from MetSci.
         </p>

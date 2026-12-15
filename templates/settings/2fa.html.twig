@@ -1,7 +1,7 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}Two-Factor Authentication — MetSci{% endblock %}
+{% block title %}{{ 'page.2fa'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <span class="font-semibold text-slate-800">Two-Factor Authentication</span>
+    <span class="font-semibold text-slate-800">{{ 'page.2fa'|trans }}</span>
 {% endblock %}
 
 {% block content %}
@@ -18,15 +18,15 @@
     <div class="card p-6 mb-5">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="font-semibold text-slate-800 mb-1">Authenticator app (TOTP)</h2>
+                <h2 class="font-semibold text-slate-800 mb-1">{{ 'twofa.section.title'|trans }}</h2>
                 <p class="text-sm text-slate-500">
-                    Use an app like Google Authenticator, Authy, or 1Password to generate a 6-digit code each time you sign in.
+                    {{ 'twofa.section.desc'|trans }}
                 </p>
             </div>
             <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
                 {{ enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
                 <span class="w-1.5 h-1.5 rounded-full {{ enabled ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                {{ enabled ? 'Enabled' : 'Disabled' }}
+                {{ enabled ? 'twofa.status.enabled'|trans : 'twofa.status.disabled'|trans }}
             </span>
         </div>
     </div>
@@ -34,7 +34,7 @@
     {% if not enabled %}
     {# Setup flow #}
     <div class="card p-6 space-y-5" id="setup-card">
-        <h3 class="font-semibold text-slate-700 text-sm">Set up two-factor authentication</h3>
+        <h3 class="font-semibold text-slate-700 text-sm">{{ 'twofa.setup.title'|trans }}</h3>
 
         <div class="flex gap-5 items-start">
             <div class="shrink-0 w-32 h-32 bg-white border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center">
@@ -43,17 +43,17 @@
             </div>
             <div class="flex-1 space-y-3">
                 <p class="text-sm text-slate-600">
-                    1. Open your authenticator app and scan the QR code, or enter the secret key manually.
+                    {{ 'twofa.setup.step1'|trans }}
                 </p>
                 <div>
-                    <label class="form-label">Manual entry key</label>
+                    <label class="form-label">{{ 'form.secret'|trans }}</label>
                     <div class="flex items-center gap-2">
                         <code class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-mono tracking-wider flex-1 break-all" id="secret-display">{{ tempSecret }}</code>
-                        <button type="button" onclick="navigator.clipboard.writeText('{{ tempSecret }}').then(() => this.textContent = 'Copied!')" class="btn btn-secondary btn-sm shrink-0">Copy</button>
+                        <button type="button" onclick="navigator.clipboard.writeText('{{ tempSecret }}').then(() => this.textContent = 'Copied!')" class="btn btn-secondary btn-sm shrink-0">{{ 'btn.copy'|trans }}</button>
                     </div>
                 </div>
                 <p class="text-sm text-slate-600">
-                    2. Enter the 6-digit code from your app to confirm setup.
+                    {{ 'twofa.setup.step2'|trans }}
                 </p>
             </div>
         </div>
@@ -61,14 +61,14 @@
         <form method="post" action="{{ path('settings_2fa_enable') }}" class="flex items-end gap-3">
             <input type="hidden" name="secret" value="{{ tempSecret }}">
             <div class="flex-1">
-                <label class="form-label">Verification code</label>
+                <label class="form-label">{{ 'form.verification_code'|trans }}</label>
                 <input type="text" name="code" required
                        autocomplete="one-time-code" inputmode="numeric"
                        pattern="\d{6}" maxlength="6"
                        class="form-input font-mono text-center tracking-widest"
                        placeholder="000000">
             </div>
-            <button type="submit" class="btn btn-primary shrink-0">Enable 2FA</button>
+            <button type="submit" class="btn btn-primary shrink-0">{{ 'btn.enable_2fa'|trans }}</button>
         </form>
     </div>
 
@@ -79,15 +79,15 @@
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
             </svg>
-            <p class="text-sm text-emerald-700 font-medium">Your account is protected with two-factor authentication.</p>
+            <p class="text-sm text-emerald-700 font-medium">{{ 'twofa.disable.msg'|trans }}</p>
         </div>
 
         <div class="pt-2">
-            <h3 class="font-semibold text-slate-700 text-sm mb-3">Disable two-factor authentication</h3>
-            <p class="text-sm text-slate-500 mb-4">Enter your current authenticator code to disable 2FA. This will make your account less secure.</p>
+            <h3 class="font-semibold text-slate-700 text-sm mb-3">{{ 'twofa.disable.title'|trans }}</h3>
+            <p class="text-sm text-slate-500 mb-4">{{ 'twofa.disable.desc'|trans }}</p>
             <form method="post" action="{{ path('settings_2fa_disable') }}" class="flex items-end gap-3">
                 <div class="flex-1">
-                    <label class="form-label">Current code</label>
+                    <label class="form-label">{{ 'form.current_code'|trans }}</label>
                     <input type="text" name="code" required
                            autocomplete="one-time-code" inputmode="numeric"
                            pattern="\d{6}" maxlength="6"
@@ -95,9 +95,9 @@
                            placeholder="000000">
                 </div>
                 <button type="submit"
-                        onclick="return confirm('Disable two-factor authentication? Your account will be less secure.')"
+                        onclick="return confirm({{ ('confirm.disable_2fa'|trans)|json_encode }})"
                         class="btn btn-secondary shrink-0 text-red-500 hover:bg-red-50 hover:border-red-200">
-                    Disable 2FA
+                    {{ 'btn.disable_2fa'|trans }}
                 </button>
             </form>
         </div>

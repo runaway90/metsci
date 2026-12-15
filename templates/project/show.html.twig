@@ -1,22 +1,22 @@
 {% extends 'layout/app.html.twig' %}
 {% block title %}{{ project.title }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">Projects</a>
+    <a href="{{ path('project_index') }}" class="text-slate-400 hover:text-slate-600 transition-colors">{{ 'nav.projects'|trans }}</a>
     <svg class="w-4 h-4 text-slate-300 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
     <span class="font-semibold text-slate-800">{{ project.title }}</span>
 {% endblock %}
 {% block topbar_actions %}
     {% if is_granted('manage', project) %}
     <form method="post" action="{{ path('project_delete', {id: project.id}) }}"
-          onsubmit="return confirm('Delete project "{{ project.title|e('js') }}"? All checkpoints and data will be lost.')">
-        <button type="submit" class="btn btn-secondary btn-sm text-red-500 hover:bg-red-50 hover:border-red-200">Delete</button>
+          onsubmit="return confirm({{ ('confirm.delete.project'|trans)|json_encode }})">
+        <button type="submit" class="btn btn-secondary btn-sm text-red-500 hover:bg-red-50 hover:border-red-200">{{ 'btn.delete'|trans }}</button>
     </form>
-    <a href="{{ path('project_edit', {id: project.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
+    <a href="{{ path('project_edit', {id: project.id}) }}" class="btn btn-secondary btn-sm">{{ 'btn.edit'|trans }}</a>
     {% endif %}
     {% if is_granted('edit', project) %}
     <a href="{{ path('checkpoint_new', {projectId: project.id}) }}" class="btn btn-primary btn-sm">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-        Checkpoint
+        {{ 'btn.checkpoint'|trans }}
     </a>
     {% endif %}
 {% endblock %}
@@ -24,27 +24,27 @@
 {% block content %}
 {# Tab nav #}
 <div class="flex gap-1 border-b border-slate-200 mb-6" id="project-tabs">
-    <button class="project-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600 -mb-px transition-colors" data-tab="overview">Overview</button>
+    <button class="project-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600 -mb-px transition-colors" data-tab="overview">{{ 'tab.overview'|trans }}</button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="prompts">
-        AI Prompts
+        {{ 'tab.prompts'|trans }}
         {% if project.perValuePrompt or project.crossCuttingPrompt %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-600 rounded font-semibold">Custom</span>
         {% endif %}
     </button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="notifications">
-        Notifications
+        {{ 'tab.notifications'|trans }}
         {% if project.email.isEnabled() %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-emerald-100 text-emerald-600 rounded font-semibold">On</span>
         {% endif %}
     </button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="integrations">
-        Integrations
+        {{ 'tab.integrations'|trans }}
         {% if project.jira.enabled %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-emerald-100 text-emerald-600 rounded font-semibold">On</span>
         {% endif %}
     </button>
     <button class="project-tab-btn px-4 py-2.5 text-sm text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition-colors" data-tab="team">
-        Team
+        {{ 'tab.team'|trans }}
         {% if project.members|length > 0 %}
             <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-slate-100 text-slate-600 rounded font-semibold">{{ project.members|length }}</span>
         {% endif %}
@@ -56,19 +56,19 @@
 {# Stats row #}
 <div class="grid grid-cols-4 gap-4 mb-6">
     <div class="card p-4">
-        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Status</p>
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">{{ 'table.status'|trans }}</p>
         <span class="badge badge-{{ project.status }} text-sm">{{ project.status }}</span>
     </div>
     <div class="card p-4">
-        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Start</p>
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">{{ 'stats.start'|trans }}</p>
         <p class="text-sm font-semibold text-slate-800">{{ project.startDate ? project.startDate|date('d M Y') : '—' }}</p>
     </div>
     <div class="card p-4">
-        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">End</p>
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">{{ 'stats.end'|trans }}</p>
         <p class="text-sm font-semibold text-slate-800">{{ project.endDate ? project.endDate|date('d M Y') : '—' }}</p>
     </div>
     <div class="card p-4">
-        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Checkpoints</p>
+        <p class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">{{ 'table.checkpoints'|trans }}</p>
         <p class="text-sm font-semibold text-slate-800">{{ project.checkpoints|length }}</p>
     </div>
 </div>
@@ -78,7 +78,7 @@
         {# Charter #}
         {% if project.charter %}
         <div class="card p-6">
-            <h3 class="section-title">Project charter</h3>
+            <h3 class="section-title">{{ 'section.charter'|trans }}</h3>
             <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{{ project.charter }}</p>
         </div>
         {% endif %}
@@ -87,7 +87,7 @@
         {% if project.checkpoints|length > 0 %}
         <div class="card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800 text-sm">Metric Trends</h3>
+                <h3 class="font-semibold text-slate-800 text-sm">{{ 'section.metric_trends'|trans }}</h3>
             </div>
             <div data-vue-component="MetricCharts"
                  data-props="{{ {
@@ -104,23 +104,23 @@
         {# Checkpoints #}
         <div class="card overflow-hidden">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800 text-sm">Checkpoints</h3>
+                <h3 class="font-semibold text-slate-800 text-sm">{{ 'table.checkpoints'|trans }}</h3>
                 <a href="{{ path('checkpoint_new', {projectId: project.id}) }}" class="btn btn-ghost btn-sm text-indigo-600">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    Add
+                    {{ 'btn.add'|trans }}
                 </a>
             </div>
             {% if project.checkpoints is empty %}
                 <div class="px-6 py-10 text-center text-sm text-slate-400">
-                    No checkpoints yet. Create one to start tracking metrics.
+                    {{ 'empty.no_checkpoints_yet'|trans }}
                 </div>
             {% else %}
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Title</th>
-                            <th>AI analysis</th>
+                            <th>{{ 'checkpoint.table.date'|trans }}</th>
+                            <th>{{ 'checkpoint.table.title'|trans }}</th>
+                            <th>{{ 'checkpoint.table.ai'|trans }}</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -145,9 +145,9 @@
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ path('checkpoint_show', {id: cp.id}) }}" class="btn btn-ghost btn-sm">Open →</a>
+                                    <a href="{{ path('checkpoint_show', {id: cp.id}) }}" class="btn btn-ghost btn-sm">{{ 'btn.open'|trans }} →</a>
                                     <form method="post" action="{{ path('checkpoint_delete', {id: cp.id}) }}"
-                                          onsubmit="return confirm('Delete checkpoint \"{{ cp.title|e('js') }}\"?')">
+                                          onsubmit="return confirm({{ ('confirm.delete.project'|trans)|json_encode }})">
                                         <button type="submit" class="btn btn-ghost btn-sm text-slate-400 hover:text-red-500">
                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
@@ -168,7 +168,7 @@
     <div class="space-y-5">
         <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100">
-                <h3 class="font-semibold text-slate-800 text-sm">Values & Metrics</h3>
+                <h3 class="font-semibold text-slate-800 text-sm">{{ 'section.values_metrics'|trans }}</h3>
             </div>
             <div data-vue-component="ProjectValues"
                  data-props="{{ {
@@ -195,7 +195,7 @@
 <div id="tab-prompts" class="hidden">
     <div class="max-w-3xl">
         <div class="mb-5">
-            <h2 class="text-base font-semibold text-slate-800">AI Analysis Prompts</h2>
+            <h2 class="text-base font-semibold text-slate-800">{{ 'prompts.title'|trans }}</h2>
             <p class="text-sm text-slate-500 mt-1">
                 Customize the prompts used when running AI analysis on checkpoints.
                 Use <code class="text-indigo-600 text-xs">{{ '{{VARIABLE}}' }}</code> placeholders — they are replaced with real data at runtime.
@@ -220,7 +220,7 @@
 <div id="tab-notifications" class="hidden">
     <div class="max-w-2xl">
         <div class="mb-5">
-            <h2 class="text-base font-semibold text-slate-800">Notifications</h2>
+            <h2 class="text-base font-semibold text-slate-800">{{ 'notifications.title'|trans }}</h2>
             <p class="text-sm text-slate-500 mt-1">Configure who gets notified and what each email looks like.</p>
         </div>
         <div class="card overflow-hidden">
@@ -258,7 +258,7 @@
 <div id="tab-integrations" class="hidden">
     <div class="max-w-2xl">
         <div class="mb-5">
-            <h2 class="text-base font-semibold text-slate-800">Integrations</h2>
+            <h2 class="text-base font-semibold text-slate-800">{{ 'integrations.title'|trans }}</h2>
             <p class="text-sm text-slate-500 mt-1">Connect this project to external tools.</p>
         </div>
         <div class="card overflow-hidden">
@@ -289,7 +289,7 @@
 <div id="tab-team" class="hidden">
     <div class="max-w-lg">
         <div class="mb-5">
-            <h2 class="text-base font-semibold text-slate-800">Team</h2>
+            <h2 class="text-base font-semibold text-slate-800">{{ 'team.title'|trans }}</h2>
             <p class="text-sm text-slate-500 mt-1">Share this project with other MetSci users and set their access level.</p>
         </div>
         <div class="card overflow-hidden">

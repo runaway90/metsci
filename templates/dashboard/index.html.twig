@@ -1,10 +1,10 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}Dashboard — MetSci{% endblock %}
-{% block topbar_title %}Dashboard{% endblock %}
+{% block title %}{{ 'page.dashboard'|trans }} — MetSci{% endblock %}
+{% block topbar_title %}{{ 'page.dashboard'|trans }}{% endblock %}
 {% block topbar_actions %}
     <a href="{{ path('project_new') }}" class="btn btn-primary btn-sm">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-        New project
+        {{ 'btn.new_project'|trans }}
     </a>
 {% endblock %}
 
@@ -20,7 +20,7 @@
         </div>
         <div>
             <p class="text-2xl font-bold text-slate-900">{{ projects|length }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Active projects</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ 'stats.projects'|trans }}</p>
         </div>
     </div>
     <div class="card p-5 flex items-center gap-4">
@@ -31,7 +31,7 @@
         </div>
         <div>
             <p class="text-2xl font-bold text-slate-900">{{ totalCheckpoints }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Total checkpoints</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ 'stats.checkpoints'|trans }}</p>
         </div>
     </div>
     <div class="card p-5 flex items-center gap-4">
@@ -42,7 +42,7 @@
         </div>
         <div>
             <p class="text-2xl font-bold text-slate-900">{{ totalMetrics }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Metrics tracked</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ 'stats.metrics'|trans }}</p>
         </div>
     </div>
 </div>
@@ -50,12 +50,12 @@
 <div class="grid grid-cols-3 gap-6">
     {# Projects list #}
     <div class="col-span-2 space-y-4">
-        <h2 class="text-sm font-semibold text-slate-700">Your projects</h2>
+        <h2 class="text-sm font-semibold text-slate-700">{{ 'section.your_projects'|trans }}</h2>
 
         {% if projects is empty %}
             <div class="card p-10 text-center">
-                <p class="text-sm text-slate-400 mb-4">No projects yet.</p>
-                <a href="{{ path('project_new') }}" class="btn btn-primary btn-sm">Create first project</a>
+                <p class="text-sm text-slate-400 mb-4">{{ 'empty.no_projects_yet'|trans }}</p>
+                <a href="{{ path('project_new') }}" class="btn btn-primary btn-sm">{{ 'btn.create_project'|trans }}</a>
             </div>
         {% else %}
             {% for project in projects %}
@@ -87,7 +87,7 @@
                 {% if project.checkpoints|length > 0 %}
                 <div class="text-right shrink-0">
                     {% set lastCp = project.checkpoints|last %}
-                    <p class="text-xs text-slate-400">Last checkpoint</p>
+                    <p class="text-xs text-slate-400">{{ 'stats.checkpoint_last'|trans }}</p>
                     <p class="text-xs font-medium text-slate-600 mt-0.5">{{ lastCp.date|date('d M Y') }}</p>
                 </div>
                 {% endif %}
@@ -98,10 +98,10 @@
 
     {# Recent checkpoints #}
     <div>
-        <h2 class="text-sm font-semibold text-slate-700 mb-4">Recent checkpoints</h2>
+        <h2 class="text-sm font-semibold text-slate-700 mb-4">{{ 'section.recent_checkpoints'|trans }}</h2>
         <div class="card overflow-hidden">
             {% if recentCheckpoints is empty %}
-                <div class="p-6 text-center text-xs text-slate-400">No checkpoints yet.</div>
+                <div class="p-6 text-center text-xs text-slate-400">{{ 'empty.no_checkpoints_yet'|trans }}</div>
             {% else %}
                 <div class="divide-y divide-slate-50">
                     {% for item in recentCheckpoints %}
@@ -128,8 +128,8 @@
 <div class="mt-8">
     <div class="card overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100">
-            <h2 class="text-sm font-semibold text-slate-800">Metric Trends</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Metrics shared across projects are compared side-by-side.</p>
+            <h2 class="text-sm font-semibold text-slate-800">{{ 'section.metric_trends'|trans }}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">{{ 'metric_trends.desc'|trans }}</p>
         </div>
         <div class="p-6" data-vue-component="DashboardCharts" data-props="{}"></div>
     </div>

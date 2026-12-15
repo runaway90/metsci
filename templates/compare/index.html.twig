@@ -1,14 +1,14 @@
 {% extends 'layout/app.html.twig' %}
-{% block title %}Checkpoint Analyzer — MetSci{% endblock %}
+{% block title %}{{ 'page.compare'|trans }} — MetSci{% endblock %}
 {% block breadcrumb %}
-    <span class="font-semibold text-slate-800">Checkpoint Analyzer</span>
+    <span class="font-semibold text-slate-800">{{ 'page.compare'|trans }}</span>
 {% endblock %}
 
 {% block content %}
 <div class="max-w-none">
     <div class="mb-6">
-        <h2 class="text-base font-semibold text-slate-800">Checkpoint Analyzer</h2>
-        <p class="text-sm text-slate-500 mt-1">Select a project and two checkpoints to see a side-by-side delta view of every metric.</p>
+        <h2 class="text-base font-semibold text-slate-800">{{ 'page.compare'|trans }}</h2>
+        <p class="text-sm text-slate-500 mt-1">{{ 'compare.desc'|trans }}</p>
     </div>
 
     <div data-vue-component="CheckpointCompare"
